@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+/* ===========================
+   GLOBAL RESET
+=========================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-main);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+section {
+  background: transparent;
+}
+
+button,
+a {
+  transition: all 0.3s ease;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* ===========================
+   GLOBAL THEME
+=========================== */
+
+:root {
+  --primary: #5A322A;
+  --primary-light: #8B6B5A;
+
+  --bg-main: #FCFAF8;
+  --bg-soft: #F5EEE8;
+
+  --card: #FFFFFF;
+
+  --border: #E8DDD2;
+
+  --text: #3A241D;
+  --text-light: #7B6B63;
+}
+
+/* ===========================
+   FEATURED SWIPER
+=========================== */
+
+.featuredSwiper .swiper-pagination {
+  bottom: 0 !important;
+}
+
+.featuredSwiper .swiper-pagination-bullet {
+  width: 10px;
+  height: 10px;
+  background: #d1d5db;
+  opacity: 1;
+}
+
+.featuredSwiper .swiper-pagination-bullet-active {
+  background: #5A322A;
+}
+
+/* ===========================
+   GLOBAL SWIPER
+=========================== */
+
+.swiper {
+  padding: 12px 8px 50px;
+}
+
+.swiper-button-prev,
+.swiper-button-next {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #5A322A;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s ease;
+}
+
+.swiper-button-prev:hover,
+.swiper-button-next:hover {
+  background: #5A322A;
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.swiper-button-prev::after,
+.swiper-button-next::after {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.swiper-pagination-bullet {
+  background: #5A322A;
+  opacity: 0.4;
+}
+
+.swiper-pagination-bullet-active {
+  opacity: 1;
+  width: 24px;
+  border-radius: 20px;
+}
+
+/* ===========================
+   CARD
+=========================== */
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.group:hover img {
+  transform: scale(1.08);
+}
+
+article {
+  transition: transform 0.4s ease;
+}
+
+article:hover {
+  transform: translateY(-10px);
+}
+
+/* ===========================
+   HERO
+=========================== */
+
+.hero-glow {
+  position: absolute;
+  width: 550px;
+  height: 550px;
+  background: rgba(255, 255, 255, 0.35);
+  filter: blur(120px);
+  border-radius: 50%;
+  top: -180px;
+  right: -150px;
+  pointer-events: none;
+}
+
+.hero-btn {
+  transition: all 0.35s ease;
+}
+
+.hero-btn:hover {
+  transform: translateY(-4px);
+}
+
+/* ===========================
+   SCROLLBAR
+=========================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5EEE8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8B6B5A;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5A322A;
+}
+
+/* ===========================
+   SELECTION
+=========================== */
+
+::selection {
+  background: #5A322A;
+  color: #ffffff;
+}
+
+/* ===========================
+   MOBILE
+=========================== */
+
+@media (max-width: 768px) {
+  .swiper-button-prev,
+  .swiper-button-next {
+    width: 40px;
+    height: 40px;
+  }
+
+  .swiper-button-prev::after,
+  .swiper-button-next::after {
+    font-size: 14px;
+  }
+
+  .hero-glow {
+    width: 350px;
+    height: 350px;
+    top: -100px;
+    right: -100px;
+  }
+}
