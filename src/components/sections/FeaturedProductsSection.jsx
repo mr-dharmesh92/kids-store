@@ -1,5 +1,6 @@
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Autoplay } from "swiper/modules";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
 import "swiper/css";
 import "swiper/css/navigation";
@@ -10,38 +11,38 @@ import SectionHeading from "../ui/SectionHeading";
 
 function FeaturedProductsSection() {
   return (
-    <section className="bg-[#FCFAF8] py-24">
-      <div className="mx-auto max-w-7xl px-4">
+    <section className="bg-cream py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Trending Products"
-          title="Best Sellers This Week"
-          subtitle="Parents love these products."
+          eyebrow="Featured Collection"
+          title="Popular Everyday Picks"
+          subtitle="Comfortable outfits sized for newborns through toddlers."
         />
 
-        <div className="relative mt-16">
+        <div className="relative">
           <button
             type="button"
             aria-label="Previous featured products"
-            className="featured-prev absolute left-0 top-1/2 z-20 hidden h-14 w-14 -translate-x-7 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#5A322A] shadow-xl transition-all duration-300 hover:scale-110 hover:bg-[#5A322A] hover:text-white lg:flex"
+            className="featured-prev absolute -left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-taupe bg-white text-brand shadow-md transition hover:bg-brand hover:text-white lg:flex"
           >
-            ❮
+            <FiChevronLeft size={20} />
           </button>
 
           <button
             type="button"
             aria-label="Next featured products"
-            className="featured-next absolute right-0 top-1/2 z-20 hidden h-14 w-14 translate-x-7 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#5A322A] shadow-xl transition-all duration-300 hover:scale-110 hover:bg-[#5A322A] hover:text-white lg:flex"
+            className="featured-next absolute -right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-taupe bg-white text-brand shadow-md transition hover:bg-brand hover:text-white lg:flex"
           >
-            ❯
+            <FiChevronRight size={20} />
           </button>
 
           <Swiper
             modules={[Navigation, Autoplay]}
             loop={true}
-            speed={700}
-            spaceBetween={30}
+            speed={650}
+            spaceBetween={20}
             autoplay={{
-              delay: 2800,
+              delay: 3200,
               disableOnInteraction: false,
               pauseOnMouseEnter: true,
             }}
@@ -50,28 +51,15 @@ function FeaturedProductsSection() {
               nextEl: ".featured-next",
             }}
             breakpoints={{
-              320: {
-                slidesPerView: 1.2,
-              },
-              480: {
-                slidesPerView: 1.4,
-              },
-              640: {
-                slidesPerView: 2,
-              },
-              768: {
-                slidesPerView: 2.4,
-              },
-              1024: {
-                slidesPerView: 3,
-              },
-              1280: {
-                slidesPerView: 4,
-              },
+              320: { slidesPerView: 1.15 },
+              480: { slidesPerView: 1.5 },
+              640: { slidesPerView: 2 },
+              1024: { slidesPerView: 3 },
+              1280: { slidesPerView: 4 },
             }}
           >
             {featuredProducts.map((product) => (
-              <SwiperSlide key={product.id}>
+              <SwiperSlide key={product.id} className="h-auto">
                 <ProductCard product={product} />
               </SwiperSlide>
             ))}

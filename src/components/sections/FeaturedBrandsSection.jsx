@@ -1,38 +1,34 @@
-import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import SectionHeading from "../ui/SectionHeading";
 
-const brands = [
-  "Nike Kids",
-  "Adidas",
-  "Puma",
-  "LEGO",
-  "Chicco",
-  "Pampers",
+const collections = [
+  { name: "Everyday Clothing", to: "/shop?category=Clothing" },
+  { name: "Winter Knits & Jackets", to: "/shop?category=Winter+Wear" },
+  { name: "Soft-Sole Footwear", to: "/category/footwear" },
+  { name: "Baby Caps & Add-ons", to: "/category/accessories" },
+  { name: "Boys Collection", to: "/category/boys" },
+  { name: "Girls Collection", to: "/category/girls" },
 ];
 
 function FeaturedBrandsSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16">
-      <div className="text-center">
-        <h2 className="text-4xl font-black text-slate-900">
-          Featured Brands
-        </h2>
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <SectionHeading
+        eyebrow="Browse Faster"
+        title="Shop by Collection"
+        subtitle="Jump straight into the styles you need for your child."
+        align="center"
+      />
 
-        <p className="mt-3 text-slate-500">
-          Trusted by thousands of happy parents.
-        </p>
-      </div>
-
-      <div className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-6">
-        {brands.map((brand) => (
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            key={brand}
-            className="rounded-2xl border border-pink-100 bg-white p-6 text-center shadow-sm"
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+        {collections.map((item) => (
+          <Link
+            key={item.name}
+            to={item.to}
+            className="flex min-h-[84px] items-center justify-center rounded-2xl border border-taupe bg-white p-4 text-center text-sm font-bold text-ink shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:bg-sand hover:text-brand"
           >
-            <h3 className="font-bold text-pink-600">
-              {brand}
-            </h3>
-          </motion.div>
+            {item.name}
+          </Link>
         ))}
       </div>
     </section>

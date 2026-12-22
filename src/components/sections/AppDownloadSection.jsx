@@ -1,47 +1,34 @@
+import { Link } from "react-router-dom";
 import { FiSmartphone } from "react-icons/fi";
 
 function AppDownloadSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16">
-      <div className="overflow-hidden rounded-[32px] bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-10 text-white shadow-2xl">
-
-        <div className="grid items-center gap-10 lg:grid-cols-2">
-
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-pink-200">
-              Mobile App
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="overflow-hidden rounded-[2rem] border border-taupe bg-sand p-8 sm:p-10">
+        <div className="flex flex-col items-center justify-between gap-8 md:flex-row">
+          <div className="max-w-xl text-center md:text-left">
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-light">
+              Mobile Experience
             </p>
-
-            <h2 className="mt-4 text-4xl font-black">
-              Shop Anytime, Anywhere
+            <h2 className="mt-3 text-3xl font-bold text-ink">
+              Shop Smoothly on Any Screen
             </h2>
-
-            <p className="mt-5 text-lg text-pink-100">
-              Download the KidsNest app to discover new arrivals, track
-              your orders and enjoy exclusive app-only offers.
+            <p className="mt-3 text-base leading-7 text-muted">
+              KidsNest is built for mobile and desktop browsers. An installable
+              Progressive Web App (PWA) is planned in Phase 6.
             </p>
-
-            <div className="mt-8 flex flex-wrap gap-4">
-
-              <button className="rounded-xl bg-black px-6 py-3 font-semibold">
-                📱 Google Play
-              </button>
-
-              <button className="rounded-xl bg-black px-6 py-3 font-semibold">
-                🍎 App Store
-              </button>
-
-            </div>
+            <Link
+              to="/shop"
+              className="mt-6 inline-flex rounded-full bg-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
+            >
+              Start Shopping
+            </Link>
           </div>
 
-          <div className="flex justify-center">
-            <div className="flex h-72 w-56 items-center justify-center rounded-[40px] border-8 border-white bg-white/10 backdrop-blur-md">
-              <FiSmartphone size={120} />
-            </div>
+          <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-3xl border border-taupe bg-white text-brand shadow-xs">
+            <FiSmartphone size={64} aria-hidden="true" />
           </div>
-
         </div>
-
       </div>
     </section>
   );

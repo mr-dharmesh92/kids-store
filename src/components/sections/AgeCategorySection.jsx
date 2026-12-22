@@ -7,81 +7,60 @@ import "swiper/css/navigation";
 
 import { categoryHighlights } from "../../data/products";
 import CategoryCard from "../ui/CategoryCard";
+import SectionHeading from "../ui/SectionHeading";
 
 function AgeCategorySection() {
   return (
-    <section className="bg-[#CCBEB1] py-16">
-      <div className="mx-auto max-w-7xl px-4">
-
-        {/* Heading */}
-        <div className="mb-10 flex items-center justify-between">
-
-          <div>
-            <h2 className="text-4xl font-bold text-[#2E1B16]">
-              Shop by Category
-            </h2>
-
-            <p className="mt-2 text-gray-600">
-              Discover everything your little one needs.
-            </p>
-          </div>
+    <section className="bg-sand py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <SectionHeading
+            eyebrow="Curated Picks"
+            title="Shop by Category"
+            subtitle="Everyday clothing, soft-sole footwear, cozy knits, and baby caps."
+          />
 
           <Link
             to="/shop"
-            className="hidden rounded-full border border-[#5A322A] px-6 py-3 font-semibold text-[#5A322A] transition hover:bg-[#5A322A] hover:text-white md:block"
+            className="hidden shrink-0 rounded-full border border-brand px-6 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white md:inline-flex"
           >
             View All →
           </Link>
-
         </div>
-
-        {/* Slider */}
 
         <Swiper
           modules={[Autoplay, Navigation]}
           navigation
           autoplay={{
-            delay: 3000,
+            delay: 3500,
             disableOnInteraction: false,
+            pauseOnMouseEnter: true,
           }}
-          speed={700}
-          spaceBetween={30}
+          speed={650}
+          spaceBetween={20}
           breakpoints={{
-            320: {
-              slidesPerView: 1.2,
-            },
-            640: {
-              slidesPerView: 2,
-            },
-            768: {
-              slidesPerView: 2,
-            },
-            1024: {
-              slidesPerView: 3,
-            },
-            1280: {
-              slidesPerView: 4,
-            },
+            320: { slidesPerView: 1.15 },
+            480: { slidesPerView: 1.5 },
+            640: { slidesPerView: 2 },
+            1024: { slidesPerView: 3 },
+            1280: { slidesPerView: 4 },
           }}
         >
           {categoryHighlights.map((product) => (
-            <SwiperSlide key={product.id}>
+            <SwiperSlide key={product.id} className="h-auto">
               <CategoryCard product={product} />
             </SwiperSlide>
           ))}
         </Swiper>
 
-        <div className="mt-10 text-center md:hidden">
-
+        <div className="mt-6 text-center md:hidden">
           <Link
             to="/shop"
-            className="inline-block rounded-full border border-[#5A322A] px-6 py-3 font-semibold text-[#5A322A] transition hover:bg-[#5A322A] hover:text-white"
+            className="inline-flex rounded-full border border-brand px-6 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
           >
             View All →
           </Link>
-
         </div>
-
       </div>
     </section>
   );

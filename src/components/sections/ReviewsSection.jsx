@@ -1,92 +1,29 @@
-import { FiStar } from "react-icons/fi";
-
-const reviews = [
-  {
-    name: "Maya P.",
-    role: "Verified Buyer",
-    image: "https://i.pravatar.cc/150?img=32",
-    review:
-      "Outstanding quality and super fast delivery. My daughter absolutely loves the outfits.",
-    rating: 5,
-  },
-  {
-    name: "Nina R.",
-    role: "Happy Parent",
-    image: "https://i.pravatar.cc/150?img=47",
-    review:
-      "Beautiful designs and excellent quality. Everything I needed was available in one place.",
-    rating: 5,
-  },
-  {
-    name: "Aarav S.",
-    role: "Verified Buyer",
-    image: "https://i.pravatar.cc/150?img=14",
-    review:
-      "Premium feel, easy shopping experience and amazing customer support.",
-    rating: 5,
-  },
-];
+import { FiMessageSquare } from "react-icons/fi";
+import SectionHeading from "../ui/SectionHeading";
 
 function ReviewsSection() {
   return (
-    <section className="bg-pink-50 py-20">
-      <div className="mx-auto max-w-7xl px-4">
+    <section className="bg-sand py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="Customer Feedback"
+          title="Verified Buyer Reviews"
+          subtitle="We only display genuine reviews from parents who have received an order."
+          align="center"
+        />
 
-        <div className="mb-14 text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.3em] text-pink-500">
-            Customer Reviews
-          </p>
-
-          <h2 className="mt-3 text-4xl font-black text-slate-900">
-            Parents Love KidsNest ❤️
-          </h2>
-
-          <p className="mt-4 text-lg text-slate-500">
-            Trusted by thousands of happy families.
+        <div className="mx-auto max-w-2xl rounded-3xl border border-dashed border-brand-light/50 bg-white p-10 text-center shadow-xs">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sand text-brand">
+            <FiMessageSquare size={24} aria-hidden="true" />
+          </div>
+          <h3 className="text-xl font-bold text-ink">
+            Reviews Coming Soon [PLACEHOLDER]
+          </h3>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Once orders and accounts launch (Phases 4–6), verified buyers will
+            be able to rate products and share real feedback here.
           </p>
         </div>
-
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((review, index) => (
-            <div
-              key={index}
-              className="rounded-3xl bg-white p-8 shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
-            >
-              <div className="mb-5 flex">
-                {[...Array(review.rating)].map((_, i) => (
-                  <FiStar
-                    key={i}
-                    size={18}
-                    className="fill-yellow-400 text-yellow-400"
-                  />
-                ))}
-              </div>
-
-              <p className="leading-8 text-slate-600">
-                "{review.review}"
-              </p>
-
-              <div className="mt-8 flex items-center gap-4">
-                <img
-                  src={review.image}
-                  alt={review.name}
-                  className="h-14 w-14 rounded-full object-cover"
-                />
-
-                <div>
-                  <h3 className="font-bold text-slate-900">
-                    {review.name}
-                  </h3>
-
-                  <p className="text-sm text-pink-500">
-                    {review.role}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
       </div>
     </section>
   );

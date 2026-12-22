@@ -5,118 +5,113 @@ import toast from "react-hot-toast";
 
 function LoginPage() {
   const navigate = useNavigate();
-
   const [showPassword, setShowPassword] = useState(false);
-
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
+  const [formData, setFormData] = useState({ email: "", password: "" });
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (!formData.email || !formData.password) {
-      toast.error("Please fill all fields");
+    if (!formData.email.trim() || !formData.password) {
+      toast.error("Please fill all fields.");
       return;
     }
-
-    // Backend API yaha connect hogi
-    toast.success("Login Successful");
-
+    toast.success("Demo preview: real authentication connects in Phase 4.");
     navigate("/");
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-pink-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-taupe bg-white p-8 shadow-sm">
+        <Link to="/" className="mb-6 flex items-center justify-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand font-display text-lg font-bold text-white">
+            K
+          </span>
+          <span className="font-display text-2xl font-bold text-brand">
+            KidsNest
+          </span>
+        </Link>
 
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl">
-
-        <h1 className="mb-2 text-center text-4xl font-black">
-          Welcome Back 👋
+        <h1 className="text-center text-3xl font-bold text-ink">
+          Welcome Back
         </h1>
-
-        <p className="mb-8 text-center text-slate-500">
-          Login to your KidsNest account
+        <p className="mb-7 mt-2 text-center text-sm text-muted">
+          Sign in to your KidsNest account
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-2 block font-semibold">
+            <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-ink">
               Email
             </label>
-
             <input
+              id="login-email"
               type="email"
               name="email"
-              placeholder="Enter Email"
+              placeholder="you@example.com"
               value={formData.email}
               onChange={handleChange}
-              className="w-full rounded-xl border p-3 outline-none focus:border-pink-500"
+              className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
             />
           </div>
 
           <div>
-
-            <label className="mb-2 block font-semibold">
-              Password
-            </label>
-
-            <div className="relative">
-
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="Enter Password"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full rounded-xl border p-3 pr-12 outline-none focus:border-pink-500"
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-4"
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="login-password" className="text-sm font-semibold text-ink">
+                Password
+              </label>
+              <Link
+                to="/forgot-password"
+                className="text-xs font-semibold text-brand hover:underline"
               >
-                {showPassword ? <FiEyeOff /> : <FiEye />}
-              </button>
-
+                Forgot password?
+              </Link>
             </div>
 
+            <div className="relative">
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Enter password"
+                value={formData.password}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-taupe px-4 py-3 pr-12 text-sm outline-none focus:border-brand"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-brand"
+              >
+                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-gradient-to-r from-pink-500 to-fuchsia-500 py-3 font-bold text-white"
+            className="w-full rounded-full bg-brand py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
           >
-            Login
+            Log In
           </button>
-
         </form>
 
-        <p className="mt-6 text-center">
-
-          Don't have an account?
-
-          <Link
-            to="/signup"
-            className="ml-2 font-bold text-pink-600"
-          >
+        <p className="mt-6 text-center text-sm text-muted">
+          Don&apos;t have an account?{" "}
+          <Link to="/signup" className="font-semibold text-brand hover:underline">
             Sign Up
           </Link>
-
         </p>
 
+        <p className="mt-3 text-center">
+          <Link to="/" className="text-xs text-muted hover:text-brand">
+            ← Back to Store
+          </Link>
+        </p>
       </div>
-
     </div>
   );
 }

@@ -1,51 +1,55 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Outlet } from "react-router-dom";
+import { Suspense, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import Footer from "./Footer";
+import CartDrawer from "./CartDrawer";
+import RouteSkeleton from "./RouteSkeleton";
 
 function PageWrapper() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
-    document.body.style.overflow = sidebarOpen ? "hidden" : "";
-
+    document.body.style.overflow = sidebarOpen || cartOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [sidebarOpen]);
+  }, [sidebarOpen, cartOpen]);
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[radial-gradient(circle_at_top_left,_rgba(244,114,182,0.16),_transparent_30%),radial-gradient(circle_at_top_right,_rgba(251,191,36,0.14),_transparent_25%),linear-gradient(135deg,_#fffdfd_0%,_#fff7fb_100%)]">
-      
-      <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-      />
+    <div className="flex min-h-screen w-full flex-col bg-cream text-ink">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
 
       <Header
         onMenuToggle={() => setSidebarOpen((prev) => !prev)}
+        onCartOpen={() => setCartOpen(true)}
       />
 
-      <div className="relative flex min-h-screen flex-col lg:ml-[340px] lg:w-[calc(100%-340px)]">
-        
-        <main className="flex-1 pt-[80px]">
+      <main id="main-content" className="flex-1">
+        <AnimatePresence mode="wait">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            key={location.pathname}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.35,
-              ease: "easeOut",
-            }}
-            className="relative w-full"
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
           >
-            <Outlet />
+            <Suspense fallback={<RouteSkeleton />}>
+              <Outlet />
+            </Suspense>
           </motion.div>
-        </main>
+        </AnimatePresence>
+      </main>
 
-        <Footer />
-      </div>
+      <Footer />
     </div>
   );
 }

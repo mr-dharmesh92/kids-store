@@ -3,28 +3,31 @@ import { FiStar } from "react-icons/fi";
 function RatingStars({ rating, reviewCount = 0 }) {
   if (rating == null || reviewCount === 0) {
     return (
-      <span className="text-sm text-slate-500">
+      <span className="text-xs font-medium text-muted">
         No reviews yet
       </span>
     );
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div
+      className="flex items-center gap-1"
+      aria-label={`Rated ${rating} out of 5 from ${reviewCount} reviews`}
+    >
       {[1, 2, 3, 4, 5].map((star) => (
         <FiStar
           key={star}
-          className={`${
+          aria-hidden="true"
+          className={
             star <= Math.round(rating)
-              ? "fill-yellow-400 text-yellow-400"
-              : "text-gray-300"
-          }`}
-          size={18}
+              ? "fill-amber-400 text-amber-400"
+              : "text-taupe-deep"
+          }
+          size={15}
         />
       ))}
-
-      <span className="ml-2 text-sm text-slate-500">
-        ({rating})
+      <span className="ml-1.5 text-xs text-muted">
+        ({rating}) · {reviewCount}
       </span>
     </div>
   );

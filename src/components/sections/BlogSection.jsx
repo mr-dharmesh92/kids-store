@@ -1,82 +1,79 @@
-const blogs = [
+import { Link } from "react-router-dom";
+import SectionHeading from "../ui/SectionHeading";
+
+const guides = [
   {
-    title: "How to build a gentle nursery",
+    eyebrow: "Newborn Guide",
+    title: "Essentials for 0–6 Months",
     description:
-      "Simple ways to design a calm, cozy and practical baby room.",
-    image:
-      "https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=900&q=80",
-    date: "15 July 2026",
+      "Soft clothing sets, cozy booties, and gentle cotton caps for early months.",
+    to: "/category/baby",
+    image: "/category-images/1 month baby clothing.webp",
   },
   {
-    title: "Back-to-school essentials",
+    eyebrow: "Winter Layering",
+    title: "Warm Sweaters & Jackets",
     description:
-      "Everything your child needs before starting a new school year.",
-    image:
-      "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=900&q=80",
-    date: "12 July 2026",
+      "Easy-to-layer knits and padded jackets sized for infants and toddlers.",
+    to: "/shop?category=Winter+Wear",
+    image: "/nextimages/jacket 3 years baby.webp",
   },
   {
-    title: "Choosing toys that encourage growth",
+    eyebrow: "Toddler Picks",
+    title: "Play-Ready Sets (2–4 Years)",
     description:
-      "The best educational toys for every age group.",
-    image:
-      "https://images.unsplash.com/photo-1503457574462-bd27054394c1?auto=format&fit=crop&w=900&q=80",
-    date: "08 July 2026",
+      "Frocks, trousers, and shirt-and-pant outfits made for active days.",
+    to: "/shop?age=2-4+years",
+    image: "/nextimages/shirt and pant 2 years boy.webp",
   },
 ];
 
 function BlogSection() {
   return (
-    <section className="bg-pink-50 py-20">
-      <div className="mx-auto max-w-7xl px-4">
+    <section className="bg-cream py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="Shopping Guides"
+          title="Helpful Picks by Stage"
+          subtitle="Explore our catalog grouped by season and age."
+          align="center"
+        />
 
-        <div className="mb-14 text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.3em] text-pink-500">
-            Parenting Blog
-          </p>
-
-          <h2 className="mt-3 text-4xl font-black text-slate-900">
-            Helpful Reads for Modern Parents
-          </h2>
-
-          <p className="mt-4 text-slate-500">
-            Parenting tips, product guides and everyday inspiration.
-          </p>
-        </div>
-
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {blogs.map((blog, index) => (
-            <div
-              key={index}
-              className="overflow-hidden rounded-3xl bg-white shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
+        <div className="grid gap-6 md:grid-cols-3">
+          {guides.map((guide) => (
+            <Link
+              key={guide.title}
+              to={guide.to}
+              className="group overflow-hidden rounded-3xl border border-taupe bg-white shadow-xs transition hover:-translate-y-1 hover:shadow-md"
             >
-              <img
-                src={blog.image}
-                alt={blog.title}
-                className="h-60 w-full object-cover transition duration-500 hover:scale-110"
-              />
-
-              <div className="p-6">
-                <p className="text-sm text-pink-500 font-semibold">
-                  {blog.date}
-                </p>
-
-                <h3 className="mt-3 text-2xl font-black text-slate-900">
-                  {blog.title}
-                </h3>
-
-                <p className="mt-3 leading-7 text-slate-500">
-                  {blog.description}
-                </p>
-
-                <button className="mt-6 rounded-full bg-pink-600 px-5 py-2 font-semibold text-white transition hover:bg-pink-700">
-                  Read More
-                </button>
+              <div className="overflow-hidden bg-sand">
+                <img
+                  src={guide.image}
+                  alt={guide.title}
+                  loading="lazy"
+                  decoding="async"
+                  width={400}
+                  height={260}
+                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
+                />
               </div>
-            </div>
+              <div className="p-6">
+                <p className="text-xs font-bold uppercase tracking-widest text-brand-light">
+                  {guide.eyebrow}
+                </p>
+                <h3 className="mt-2 text-xl font-bold text-ink group-hover:text-brand">
+                  {guide.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {guide.description}
+                </p>
+                <span className="mt-4 inline-flex text-sm font-semibold text-brand">
+                  Explore collection →
+                </span>
+              </div>
+            </Link>
           ))}
         </div>
-
       </div>
     </section>
   );

@@ -1,74 +1,63 @@
-import {
-  FiTruck,
-  FiShield,
-  FiRefreshCw,
-  FiHeadphones,
-} from "react-icons/fi";
+import { FiTruck, FiShield, FiRefreshCw, FiHelpCircle } from "react-icons/fi";
 import { DELIVERY_SUMMARY } from "../../utils/pricing";
+import SectionHeading from "../ui/SectionHeading";
 
 const features = [
   {
-    icon: <FiTruck size={40} />,
-    title: "Fast Delivery",
+    icon: FiTruck,
+    title: "Transparent Delivery",
     description: DELIVERY_SUMMARY,
   },
   {
-    icon: <FiShield size={40} />,
-    title: "100% Safe Products",
-    description: "Quality checked and child-safe products.",
+    icon: FiShield,
+    title: "Gentle on Kids",
+    description:
+      "Clothing and essentials focused on everyday comfort. Fabric details added per product in Phase 4.",
   },
   {
-    icon: <FiRefreshCw size={40} />,
-    title: "Easy Returns",
-    description: "7-day hassle-free return policy.",
+    icon: FiRefreshCw,
+    title: "Clear Policies",
+    description:
+      "Draft Shipping, Returns, Privacy, and Terms pages will be published for review in Phase 7.",
   },
   {
-    icon: <FiHeadphones size={40} />,
-    title: "24/7 Support",
-    description: "Friendly customer support anytime.",
+    icon: FiHelpCircle,
+    title: "Direct Support",
+    description:
+      "Reach our team via email for sizing or order questions. Hours marked as placeholder.",
   },
 ];
 
 function WhyChooseSection() {
   return (
     <section className="bg-white py-16">
-      <div className="mx-auto max-w-7xl px-4">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="Our Promise"
+          title="Simple, Honest Kids Shopping"
+          subtitle="Clear pricing, upfront delivery rules, and zero hidden charges."
+          align="center"
+        />
 
-        <div className="text-center">
-          <p className="text-sm font-bold uppercase tracking-widest text-pink-500">
-            Why Choose Us
-          </p>
-
-          <h2 className="mt-3 text-4xl font-black text-slate-900">
-            Why Parents Love KidsNest
-          </h2>
-
-          <p className="mt-4 text-slate-500">
-            Everything designed to make shopping easier and safer for your family.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {features.map((item, index) => (
-            <div
-              key={index}
-              className="rounded-3xl border border-pink-100 bg-white p-8 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl"
-            >
-              <div className="mb-5 flex justify-center text-pink-600">
-                {item.icon}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="rounded-3xl border border-taupe bg-cream p-6 text-center transition hover:-translate-y-1 hover:shadow-md"
+              >
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sand text-brand">
+                  <Icon size={22} aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-bold text-ink">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {item.description}
+                </p>
               </div>
-
-              <h3 className="text-xl font-bold text-slate-900">
-                {item.title}
-              </h3>
-
-              <p className="mt-3 text-slate-500">
-                {item.description}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
-
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -7,6 +8,8 @@ import {
   FiPackage,
   FiChevronRight,
   FiPhone,
+  FiInfo,
+  FiLogIn,
   FiX,
 } from "react-icons/fi";
 import { useCart } from "../../context/useCart";
@@ -15,226 +18,154 @@ import { useWishlist } from "../../context/useWishlist";
 const navLinks = [
   { name: "Home", to: "/", icon: FiHome },
   { name: "Shop", to: "/shop", icon: FiShoppingBag },
-  { name: "About", to: "/about", icon: FiPackage },
+  { name: "About", to: "/about", icon: FiInfo },
   { name: "Contact", to: "/contact", icon: FiPhone },
   { name: "Account", to: "/account", icon: FiUser },
-  { name: "Orders", to: "/orders", icon: FiChevronRight },
+  { name: "Orders", to: "/orders", icon: FiPackage },
+  { name: "Login", to: "/login", icon: FiLogIn },
 ];
 
 const categoryLinks = [
   { name: "Boys", to: "/category/boys" },
   { name: "Girls", to: "/category/girls" },
-  { name: "Baby", to: "/category/baby" },
+  { name: "Baby (0–12M)", to: "/category/baby" },
   { name: "Footwear", to: "/category/footwear" },
   { name: "Accessories", to: "/category/accessories" },
-  { name: "Toys (Coming Soon)", to: "/category/toys" },
-  { name: "Baby Care (Coming Soon)", to: "/category/baby-care" },
-  { name: "Feeding (Coming Soon)", to: "/category/feeding" },
+  { name: "Toys (Soon)", to: "/category/toys" },
+  { name: "Baby Care (Soon)", to: "/category/baby-care" },
+  { name: "Feeding (Soon)", to: "/category/feeding" },
 ];
 
 function Sidebar({ isOpen, onClose }) {
   const { totalItems } = useCart();
   const { wishlistItems } = useWishlist();
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isOpen, onClose]);
+
   return (
-    <>
-      <aside className="hidden lg:flex lg:fixed lg:left-0 lg:top-0 lg:bottom-0 lg:z-[9999] lg:h-screen lg:w-[340px] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:border-r lg:border-slate-200 lg:bg-white/95 lg:px-6 lg:py-8 lg:shadow-[0_25px_80px_rgba(0,0,0,0.08)] lg:backdrop-blur-xl">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-[#5A322A] text-xl font-black text-white shadow-lg">
-            K
-          </div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-pink-500">
-              KidsNest
-            </p>
-            <h2 className="text-xl font-black text-[#36261D]">
-              Premium Store
-            </h2>
-          </div>
-        </div>
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[9400] bg-espresso/45 backdrop-blur-[2px] lg:hidden"
+            onClick={onClose}
+            aria-hidden="true"
+          />
 
-        <div className="mt-10 space-y-2">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            return (
-              <NavLink
-                key={link.name}
-                to={link.to}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-3xl px-4 py-3 text-sm font-semibold transition ${
-                    isActive
-                      ? "bg-[#5A322A] text-white"
-                      : "text-slate-700 hover:bg-slate-100"
-                  }`
-                }
-              >
-                <Icon className="text-lg" />
-                {link.name}
-              </NavLink>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 rounded-[2rem] border border-pink-100 bg-[#FFF7F4] p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.4em] text-pink-500">
-            Quick stats
-          </p>
-          <div className="mt-5 space-y-4 text-sm text-slate-600">
-            <div className="flex items-center justify-between rounded-3xl bg-white px-4 py-4 shadow-sm">
-              <p>Cart items</p>
-              <span className="font-bold text-[#5A322A]">{totalItems}</span>
-            </div>
-            <div className="flex items-center justify-between rounded-3xl bg-white px-4 py-4 shadow-sm">
-              <p>Wishlist</p>
-              <span className="font-bold text-[#5A322A]">{wishlistItems.length}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-10 border-t border-slate-200 pt-8">
-          <p className="mb-4 text-sm font-semibold text-slate-500">
-            Explore by category
-          </p>
-          <div className="space-y-2">
-            {categoryLinks.map((item) => (
-              <Link
-                key={item.name}
-                to={item.to}
-                className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-pink-300 hover:bg-pink-50"
-              >
-                <span>{item.name}</span>
-                <FiChevronRight />
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-auto rounded-[2rem] border border-pink-100 bg-white p-5 shadow-sm">
-          <p className="text-sm font-semibold text-slate-600">
-            Need help finding a gift?
-          </p>
-          <p className="mt-3 text-sm text-slate-500">
-            Chat with our support team for quick recommendations.
-          </p>
-          <Link
-            to="/contact"
-            className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[#5A322A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#6B3E33]"
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
+            initial={{ x: -320 }}
+            animate={{ x: 0 }}
+            exit={{ x: -320 }}
+            transition={{ type: "spring", stiffness: 300, damping: 32 }}
+            className="fixed left-0 top-0 z-[9500] flex h-screen w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-taupe bg-cream px-5 py-6 shadow-2xl lg:hidden"
           >
-            Contact Support
-          </Link>
-        </div>
-      </aside>
+            <div className="flex items-center justify-between">
+              <Link
+                to="/"
+                onClick={onClose}
+                className="flex items-center gap-2.5"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand font-display text-lg font-bold text-white">
+                  K
+                </span>
+                <span className="font-display text-xl font-bold text-brand">
+                  KidsNest
+                </span>
+              </Link>
 
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[9100] bg-black/40 lg:hidden"
-              onClick={onClose}
-            />
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-sand text-brand hover:bg-taupe"
+                aria-label="Close navigation menu"
+              >
+                <FiX size={18} />
+              </button>
+            </div>
 
-            <motion.aside
-              initial={{ x: -320 }}
-              animate={{ x: 0 }}
-              exit={{ x: -320 }}
-              transition={{ type: "spring", stiffness: 260, damping: 28 }}
-              className="fixed left-0 top-0 z-[9200] flex h-screen w-72 flex-col overflow-y-auto border-r border-slate-200 bg-white px-6 py-8 shadow-2xl lg:hidden"
-            >
-              <div className="flex items-center justify-between">
-                <Link
-                  to="/"
-                  onClick={onClose}
-                  className="flex items-center gap-3"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-[#5A322A] text-xl font-black text-white">
-                    K
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.3em] text-pink-500">
-                      KidsNest
-                    </p>
-                    <h2 className="text-lg font-black text-[#36261D]">
-                      Premium Store
-                    </h2>
-                  </div>
-                </Link>
+            <nav aria-label="Mobile menu links" className="mt-6 space-y-1">
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    end={link.to === "/"}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                        isActive
+                          ? "bg-brand text-white"
+                          : "text-ink hover:bg-sand"
+                      }`
+                    }
+                  >
+                    <Icon size={17} aria-hidden="true" />
+                    {link.name}
+                  </NavLink>
+                );
+              })}
+            </nav>
 
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-2xl bg-slate-100 p-2 text-slate-800"
-                  aria-label="Close menu"
-                >
-                  <FiX size={20} />
-                </button>
-              </div>
-
-              <div className="mt-8 space-y-2">
-                {navLinks.map((link) => {
-                  const Icon = link.icon;
-                  return (
-                    <NavLink
-                      key={link.name}
-                      to={link.to}
-                      onClick={onClose}
-                      className={({ isActive }) =>
-                        `flex items-center gap-3 rounded-3xl px-4 py-3 text-sm font-semibold transition ${
-                          isActive
-                            ? "bg-[#5A322A] text-white"
-                            : "text-slate-700 hover:bg-slate-100"
-                        }`
-                      }
-                    >
-                      <Icon className="text-lg" />
-                      {link.name}
-                    </NavLink>
-                  );
-                })}
-              </div>
-
-              <div className="mt-8 rounded-[2rem] border border-pink-100 bg-[#FFF7F4] p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.4em] text-pink-500">
-                  Quick stats
+            <div className="mt-6 grid grid-cols-2 gap-2.5">
+              <Link
+                to="/cart"
+                onClick={onClose}
+                className="rounded-2xl border border-taupe bg-white px-3 py-3 text-center"
+              >
+                <p className="text-xs text-muted">Cart</p>
+                <p className="mt-0.5 text-base font-bold text-brand">
+                  {totalItems}
                 </p>
-                <div className="mt-5 space-y-3 text-sm text-slate-600">
-                  <div className="flex items-center justify-between rounded-3xl bg-white px-4 py-3 shadow-sm">
-                    <p>Cart</p>
-                    <span className="font-bold text-[#5A322A]">{totalItems}</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-3xl bg-white px-4 py-3 shadow-sm">
-                    <p>Wishlist</p>
-                    <span className="font-bold text-[#5A322A]">{wishlistItems.length}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 border-t border-slate-200 pt-6">
-                <p className="mb-4 text-sm font-semibold text-slate-500">
-                  Explore by category
+              </Link>
+              <Link
+                to="/wishlist"
+                onClick={onClose}
+                className="rounded-2xl border border-taupe bg-white px-3 py-3 text-center"
+              >
+                <p className="text-xs text-muted">Wishlist</p>
+                <p className="mt-0.5 text-base font-bold text-brand">
+                  {wishlistItems.length}
                 </p>
-                <div className="space-y-2">
-                  {categoryLinks.map((item) => (
-                    <Link
-                      key={item.name}
-                      to={item.to}
-                      onClick={onClose}
-                      className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-pink-300 hover:bg-pink-50"
-                    >
-                      <span>{item.name}</span>
-                      <FiChevronRight />
-                    </Link>
-                  ))}
-                </div>
+              </Link>
+            </div>
+
+            <div className="mt-6 border-t border-taupe pt-5">
+              <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted">
+                Collections
+              </p>
+              <div className="space-y-1.5">
+                {categoryLinks.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={onClose}
+                    className="flex items-center justify-between rounded-xl border border-taupe bg-white px-3.5 py-2.5 text-sm font-medium text-ink transition hover:border-brand hover:bg-sand"
+                  >
+                    <span>{item.name}</span>
+                    <FiChevronRight size={15} className="text-muted" />
+                  </Link>
+                ))}
               </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+            </div>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
   );
 }
 

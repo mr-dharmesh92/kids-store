@@ -14,7 +14,7 @@ function RelatedProducts({ product }) {
 
   return (
     <section className="mt-20">
-      <h2 className="mb-8 text-3xl font-bold">
+      <h2 className="mb-8 text-3xl font-bold text-ink">
         Related Products
       </h2>
 

@@ -1,29 +1,32 @@
 export const heroSlides = [
   {
     id: 1,
-    title: "Everything Your Baby Needs",
+    eyebrow: "New Season Arrivals",
+    title: "Soft Everyday Styles for Little Ones",
     subtitle:
-      "Premium baby clothes, pampers, toys and baby care for newborns to toddlers.",
-    image: "/images/png1.png",
-    button: "Shop Now",
+      "Comfortable outfits, winter knits, soft-sole footwear, and caps curated for newborns to 4-year-olds.",
+    image: "/images/png1.webp",
+    button: "Shop Collection",
+    to: "/shop",
   },
-
   {
     id: 2,
-    title: "Cute Baby Collection",
+    eyebrow: "Boys & Girls",
+    title: "Thoughtfully Made Kids Wardrobe",
     subtitle:
-      "Soft cotton clothes, rompers and adorable baby fashion.",
-    image: "/images/png2.png",
-    button: "Explore Collection",
+      "Explore playful frocks, smart shirt-and-pant sets, and easy everyday wear crafted for comfort.",
+    image: "/images/png2.webp",
+    button: "Explore Shop",
+    to: "/shop",
   },
-
   {
     id: 3,
-    title: "Baby Care Essentials",
+    eyebrow: "Warm & Cozy",
+    title: "Layer Up for Cooler Days",
     subtitle:
-      "Pampers, feeding bottles, baby toys and daily care products.",
-    image: "/images/png3.png",
-    button: "Buy Now",
+      "Browse cozy sweaters, soft jackets, and snug booties designed for gentle warmth.",
+    image: "/images/png3.webp",
+    button: "Shop Winter Wear",
+    to: "/shop?category=Winter+Wear",
   },
-
 ];

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { FiCheck } from "react-icons/fi";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -7,87 +8,74 @@ export default function ForgotPasswordPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     if (!email.trim()) return;
-
     setSubmitted(true);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-lg p-8">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">
-              Forgot Password?
-            </h1>
+    <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-taupe bg-white p-8 shadow-sm">
+        <div className="mb-7 text-center">
+          <h1 className="text-3xl font-bold text-ink">Forgot Password?</h1>
+          <p className="mt-2 text-sm text-muted">
+            Enter your email to receive password reset instructions.
+          </p>
+        </div>
 
-            <p className="text-gray-500 mt-2">
-              Enter your email and we'll help you reset your password.
+        {submitted ? (
+          <div className="text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-50 text-green-700">
+              <FiCheck size={28} />
+            </div>
+            <h2 className="text-xl font-bold text-ink">Check your email</h2>
+            <p className="mb-6 mt-2 text-sm text-muted">
+              Demo notice: reset emails will be sent once the backend connects
+              in Phase 4.
             </p>
+            <Link
+              to="/login"
+              className="inline-block w-full rounded-full bg-brand py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
+            >
+              Back to Login
+            </Link>
           </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label
+                htmlFor="reset-email"
+                className="mb-1.5 block text-sm font-semibold text-ink"
+              >
+                Email Address
+              </label>
+              <input
+                id="reset-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+                className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
+              />
+            </div>
 
-          {submitted ? (
+            <button
+              type="submit"
+              className="w-full rounded-full bg-brand py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
+            >
+              Send Reset Link
+            </button>
+
             <div className="text-center">
-              <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
-                <span className="text-2xl">✓</span>
-              </div>
-
-              <h2 className="text-xl font-semibold text-gray-900">
-                Check your email
-              </h2>
-
-              <p className="text-gray-500 mt-2 mb-6">
-                If an account exists with this email, password reset
-                instructions will be sent to you.
-              </p>
-
               <Link
                 to="/login"
-                className="inline-block w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition"
+                className="text-sm font-semibold text-brand hover:underline"
               >
-                Back to Login
+                ← Back to Login
               </Link>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
-                  Email Address
-                </label>
-
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition"
-              >
-                Send Reset Link
-              </button>
-
-              <div className="text-center">
-                <Link
-                  to="/login"
-                  className="text-blue-600 hover:text-blue-700 font-medium"
-                >
-                  ← Back to Login
-                </Link>
-              </div>
-            </form>
-          )}
-        </div>
+          </form>
+        )}
       </div>
     </div>
   );

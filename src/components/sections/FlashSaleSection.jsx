@@ -1,100 +1,44 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
-function computeTimeLeft(targetDate) {
-  const difference = targetDate - new Date();
-
-  if (difference <= 0) {
-    return {
-      hours: "00",
-      minutes: "00",
-      seconds: "00",
-    };
-  }
-
-  return {
-    hours: String(Math.floor((difference / (1000 * 60 * 60)) % 24)).padStart(
-      2,
-      "0"
-    ),
-    minutes: String(Math.floor((difference / (1000 * 60)) % 60)).padStart(
-      2,
-      "0"
-    ),
-    seconds: String(Math.floor((difference / 1000) % 60)).padStart(2, "0"),
-  };
-}
+import { FiSun, FiCloudSnow } from "react-icons/fi";
+import { DELIVERY_SUMMARY } from "../../utils/pricing";
 
 function FlashSaleSection() {
-  const [targetDate] = useState(() => {
-    const date = new Date();
-    date.setHours(date.getHours() + 12);
-    return date;
-  });
-
-  const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(targetDate));
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(computeTimeLeft(targetDate));
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [targetDate]);
-
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16">
-      <div className="overflow-hidden rounded-[32px] bg-gradient-to-r from-pink-600 via-fuchsia-600 to-purple-600 p-10 text-white shadow-2xl">
-
-        <div className="flex flex-col items-center justify-between gap-10 lg:flex-row">
-
-          <div>
-            <span className="rounded-full bg-white/20 px-4 py-2 text-sm font-semibold">
-              🔥 Limited Time Offer
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="overflow-hidden rounded-[2rem] bg-brand p-8 text-white shadow-lg sm:p-12">
+        <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+          <div className="max-w-xl">
+            <span className="inline-flex rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-sand">
+              Seasonal Spotlight
             </span>
 
-            <h2 className="mt-5 text-5xl font-black">
-              Flash Sale
+            <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
+              Dress Them Cozy All Year Round
             </h2>
 
-            <p className="mt-3 max-w-md text-pink-100">
-              Up to <b>40% OFF</b> on baby essentials, toys and clothing.
-              Grab your favourites before the timer ends.
+            <p className="mt-3 text-base leading-7 text-sand/90">
+              Browse warm winter jackets and knit sweaters alongside breathable
+              everyday outfits. {DELIVERY_SUMMARY}.
             </p>
+          </div>
 
+          <div className="flex flex-wrap gap-3">
             <Link
-              to="/shop"
-              className="mt-8 inline-block rounded-full bg-white px-8 py-3 font-bold text-pink-600 transition hover:scale-105"
+              to="/shop?category=Winter+Wear"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand transition hover:bg-sand"
             >
-              Shop Now
+              <FiCloudSnow size={16} aria-hidden="true" />
+              Winter Wear
+            </Link>
+            <Link
+              to="/shop?category=Clothing"
+              className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+            >
+              <FiSun size={16} aria-hidden="true" />
+              Everyday Wear
             </Link>
           </div>
-
-          <div className="flex gap-5">
-
-            {[
-              { label: "Hours", value: timeLeft.hours },
-              { label: "Minutes", value: timeLeft.minutes },
-              { label: "Seconds", value: timeLeft.seconds },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-3xl bg-white/15 px-8 py-6 text-center backdrop-blur-md"
-              >
-                <p className="text-5xl font-black">
-                  {item.value}
-                </p>
-
-                <span className="text-sm uppercase tracking-widest text-pink-100">
-                  {item.label}
-                </span>
-              </div>
-            ))}
-
-          </div>
-
         </div>
-
       </div>
     </section>
   );

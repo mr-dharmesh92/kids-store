@@ -2,24 +2,17 @@ import { Link } from "react-router-dom";
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="text-center max-w-lg">
-        <div className="mb-6">
-          <h1 className="text-8xl font-black text-blue-600">404</h1>
-        </div>
-
-        <h2 className="text-3xl font-bold text-gray-900 mb-3">
-          Page Not Found
-        </h2>
-
-        <p className="text-gray-500 mb-8">
-          Sorry, the page you're looking for doesn't exist or may have been
-          moved.
+    <div className="flex min-h-[65vh] items-center justify-center px-4 py-16">
+      <div className="max-w-lg text-center">
+        <p className="font-display text-8xl font-bold text-brand">404</p>
+        <h1 className="mt-2 text-3xl font-bold text-ink">Page Not Found</h1>
+        <p className="mt-3 text-muted">
+          Sorry, the page you&apos;re looking for doesn&apos;t exist or may have
+          been moved.
         </p>
-
         <Link
           to="/"
-          className="inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all duration-200"
+          className="mt-7 inline-flex items-center justify-center rounded-full bg-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
         >
           ← Back to Home
         </Link>

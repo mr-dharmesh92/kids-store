@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   products,
@@ -12,12 +13,13 @@ import { formatINR } from "../utils/pricing";
 import ProductCard from "../components/ui/ProductCard";
 
 function ShopPage() {
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedGender, setSelectedGender] = useState("All");
-  const [selectedAge, setSelectedAge] = useState("All");
-  const [selectedBrand, setSelectedBrand] = useState("All");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedCategory = searchParams.get("category") || "All";
+  const selectedGender = searchParams.get("gender") || "All";
+  const selectedAge = searchParams.get("age") || "All";
+  const selectedBrand = searchParams.get("brand") || "All";
+  const searchTerm = searchParams.get("q") || "";
   const [priceCap, setPriceCap] = useState(1500);
-  const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("default");
   const [currentPage, setCurrentPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -25,18 +27,31 @@ function ShopPage() {
 
   const isComingSoonCategory = comingSoonCategories.includes(selectedCategory);
 
+  const updateParam = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || value === "All") {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    setSearchParams(next, { replace: true });
+    setCurrentPage(1);
+  };
+
+  const setSelectedCategory = (value) => updateParam("category", value);
+  const setSelectedGender = (value) => updateParam("gender", value);
+  const setSelectedAge = (value) => updateParam("age", value);
+  const setSelectedBrand = (value) => updateParam("brand", value);
+  const setSearchTerm = (value) => updateParam("q", value);
+
   const handleFilterChange = (setter) => (value) => {
     setter(value);
     setCurrentPage(1);
   };
 
   const resetFilters = () => {
-    setSelectedCategory("All");
-    setSelectedGender("All");
-    setSelectedAge("All");
-    setSelectedBrand("All");
+    setSearchParams({}, { replace: true });
     setPriceCap(1500);
-    setSearchTerm("");
     setSortBy("default");
     setCurrentPage(1);
   };

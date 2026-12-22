@@ -1,50 +1,57 @@
-import { FiUsers, FiShoppingBag, FiAward, FiTruck } from "react-icons/fi";
+import { FiShoppingBag, FiCalendar, FiTruck, FiTag } from "react-icons/fi";
+import { products } from "../../data/products";
+import {
+  formatINR,
+  FREE_SHIPPING_THRESHOLD,
+  STANDARD_SHIPPING_FEE,
+} from "../../utils/pricing";
 
-const stats = [
+const highlights = [
   {
-    icon: <FiUsers size={40} />,
-    number: "20K+",
-    title: "Happy Families",
+    icon: FiShoppingBag,
+    value: `${products.length}`,
+    label: "Styles in Catalog",
   },
   {
-    icon: <FiShoppingBag size={40} />,
-    number: "500+",
-    title: "Products",
+    icon: FiCalendar,
+    value: "0–4 yrs",
+    label: "Age Range",
   },
   {
-    icon: <FiAward size={40} />,
-    number: "50+",
-    title: "Top Brands",
+    icon: FiTruck,
+    value: formatINR(FREE_SHIPPING_THRESHOLD),
+    label: "Free Delivery Above",
   },
   {
-    icon: <FiTruck size={40} />,
-    number: "24/7",
-    title: "Customer Support",
+    icon: FiTag,
+    value: formatINR(STANDARD_SHIPPING_FEE),
+    label: "Standard Delivery",
   },
 ];
 
 function StatsSection() {
   return (
-    <section className="bg-pink-50 py-16">
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((item, index) => (
-          <div
-            key={index}
-            className="rounded-3xl bg-white p-8 text-center shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-xl"
-          >
-            <div className="mb-4 flex justify-center text-pink-600">
-              {item.icon}
+    <section aria-label="Store highlights" className="bg-sand py-14">
+      <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+        {highlights.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.label}
+              className="rounded-3xl border border-taupe bg-white p-6 text-center shadow-xs"
+            >
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sand text-brand">
+                <Icon size={22} aria-hidden="true" />
+              </div>
+              <p className="font-display text-3xl font-bold text-ink">
+                {item.value}
+              </p>
+              <p className="mt-1 text-sm font-medium text-muted">
+                {item.label}
+              </p>
             </div>
-
-            <h2 className="text-4xl font-black text-slate-900">
-              {item.number}
-            </h2>
-
-            <p className="mt-2 font-semibold text-slate-500">
-              {item.title}
-            </p>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

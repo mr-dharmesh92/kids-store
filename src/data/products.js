@@ -16,7 +16,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/1 month baby clothing.png",
+    image: "/category-images/1 month baby clothing.webp",
   },
   {
     id: "kn-002",
@@ -32,7 +32,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/1years baby jacket.png",
+    image: "/category-images/1years baby jacket.webp",
   },
   {
     id: "kn-003",
@@ -48,7 +48,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/5month baby sweaters.png",
+    image: "/category-images/5month baby sweaters.webp",
   },
   {
     id: "kn-004",
@@ -64,7 +64,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/5months baby shoes.png",
+    image: "/category-images/5months baby shoes.webp",
   },
   {
     id: "kn-005",
@@ -80,7 +80,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/8months baby girls frock.png",
+    image: "/category-images/8months baby girls frock.webp",
   },
   {
     id: "kn-006",
@@ -96,7 +96,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/baby 1 years clothis.png",
+    image: "/category-images/baby 1 years clothis.webp",
   },
   {
     id: "kn-007",
@@ -112,7 +112,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/baby3years shirt and pant.png",
+    image: "/category-images/baby3years shirt and pant.webp",
   },
   {
     id: "kn-008",
@@ -128,7 +128,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/cap.png",
+    image: "/category-images/cap.webp",
   },
   {
     id: "kn-009",
@@ -144,7 +144,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/cool cap.png",
+    image: "/category-images/cool cap.webp",
   },
   {
     id: "kn-010",
@@ -160,7 +160,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/girls 9 months frock.png",
+    image: "/category-images/girls 9 months frock.webp",
   },
   {
     id: "kn-011",
@@ -176,7 +176,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/queen frock 1 years baby.png",
+    image: "/category-images/queen frock 1 years baby.webp",
   },
   {
     id: "kn-012",
@@ -192,7 +192,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/shoes 6 months baby.png",
+    image: "/category-images/shoes 6 months baby.webp",
   },
   {
     id: "kn-013",
@@ -208,7 +208,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: true,
     isFeatured: false,
-    image: "/category-images/shoks 3months baby.png",
+    image: "/category-images/shoks 3months baby.webp",
   },
 
   // Featured items (public/nextimages/)
@@ -226,7 +226,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/4 months baby clothes.png",
+    image: "/nextimages/4 months baby clothes.webp",
   },
   {
     id: "kn-015",
@@ -242,7 +242,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/frock 1 years girl.png",
+    image: "/nextimages/frock 1 years girl.webp",
   },
   {
     id: "kn-016",
@@ -258,7 +258,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/frock 3 years girl.png",
+    image: "/nextimages/frock 3 years girl.webp",
   },
   {
     id: "kn-017",
@@ -274,7 +274,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/jacket 1 years girl.png",
+    image: "/nextimages/jacket 1 years girl.webp",
   },
   {
     id: "kn-018",
@@ -290,7 +290,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/jacket 3 years baby.png",
+    image: "/nextimages/jacket 3 years baby.webp",
   },
   {
     id: "kn-019",
@@ -306,7 +306,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/jeans and shorts t shirt 6 months boy.png",
+    image: "/nextimages/jeans and shorts t shirt 6 months boy.webp",
   },
   {
     id: "kn-020",
@@ -322,7 +322,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/jeans and sweater 8 months boy.png",
+    image: "/nextimages/jeans and sweater 8 months boy.webp",
   },
   {
     id: "kn-021",
@@ -338,7 +338,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/shirt and pant 2 years boy.png",
+    image: "/nextimages/shirt and pant 2 years boy.webp",
   },
   {
     id: "kn-022",
@@ -354,7 +354,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/shorts 8 months baby.png",
+    image: "/nextimages/shorts 8 months baby.webp",
   },
   {
     id: "kn-023",
@@ -370,7 +370,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/shorts pant 10 months baby.png",
+    image: "/nextimages/shorts pant 10 months baby.webp",
   },
   {
     id: "kn-024",
@@ -386,7 +386,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/sweater 2 years baby.png",
+    image: "/nextimages/sweater 2 years baby.webp",
   },
   {
     id: "kn-025",
@@ -402,7 +402,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/t shirt and pant 9 months baby.png",
+    image: "/nextimages/t shirt and pant 9 months baby.webp",
   },
   {
     id: "kn-026",
@@ -418,7 +418,7 @@ export const products = [
     reviewCount: 0,
     isCategoryHighlight: false,
     isFeatured: true,
-    image: "/nextimages/touser 2 years boby.png",
+    image: "/nextimages/touser 2 years boby.webp",
   },
 ];
 
@@ -462,8 +462,8 @@ export function findProductByLegacyMatch(legacyItem) {
 
   if (legacyItem.image) {
     const normalizedImage = legacyItem.image.replace(
-      "jeans and shorts t shirt 6 months baby.png",
-      "jeans and shorts t shirt 6 months boy.png"
+      "jeans and shorts t shirt 6 months baby.webp",
+      "jeans and shorts t shirt 6 months boy.webp"
     );
     const byImage = products.find((item) => item.image === normalizedImage);
     if (byImage) return byImage;
