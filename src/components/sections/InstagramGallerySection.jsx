@@ -17,7 +17,7 @@ function InstagramGallerySection() {
     .filter(Boolean);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8">
       <SectionHeading
         eyebrow="Lookbook"
         title="Closer Look at KidsNest"
@@ -30,7 +30,7 @@ function InstagramGallerySection() {
           <Link
             key={item.id}
             to={`/product/${item.id}`}
-            className="group relative overflow-hidden rounded-3xl border border-taupe bg-sand"
+            className="group relative overflow-hidden rounded-2xl border border-[#E9E5EF] bg-[#EAE4F5]/40"
           >
             <img
               src={item.image}

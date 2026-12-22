@@ -31,7 +31,7 @@ const features = [
 function WhyChooseSection() {
   return (
     <section className="bg-white py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Our Promise"
           title="Simple, Honest Kids Shopping"
@@ -45,7 +45,7 @@ function WhyChooseSection() {
             return (
               <div
                 key={item.title}
-                className="rounded-3xl border border-taupe bg-cream p-6 text-center transition hover:-translate-y-1 hover:shadow-md"
+                className="rounded-2xl border border-[#E9E5EF] bg-[#FAF9FC] p-6 text-center transition hover:-translate-y-1 hover:border-[#A58BCB]/60 hover:shadow-[0_12px_28px_rgba(48,32,95,0.07)]"
               >
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sand text-brand">
                   <Icon size={22} aria-hidden="true" />

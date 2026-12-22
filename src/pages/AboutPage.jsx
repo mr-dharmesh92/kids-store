@@ -1,43 +1,74 @@
-import { Link } from "react-router-dom";
+import { FiShield, FiTruck, FiHeart } from "react-icons/fi";
+import PageContainer from "../components/ui/PageContainer";
+import PageHero from "../components/ui/PageHero";
+import Button from "../components/ui/Button";
 import { STORE_INFO } from "../config/store";
+import { products } from "../data/products";
 import { DELIVERY_SUMMARY } from "../utils/pricing";
 
 function AboutPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-[2rem] border border-taupe bg-white p-8 shadow-xs sm:p-12">
-        <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-light">
-          About {STORE_INFO.name}
-        </p>
-        <h1 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">
-          Simple, comfortable clothing for growing little ones.
-        </h1>
-        <p className="mt-5 text-base leading-8 text-muted">
-          KidsNest curates everyday clothing, warm winter wear, soft-sole
-          footwear, and baby accessories for newborns through 4-year-olds. We
-          focus on clear pricing, upfront delivery rules ({DELIVERY_SUMMARY}),
-          and honest product details.
-        </p>
-        <p className="mt-4 text-sm leading-7 text-muted">
-          [PLACEHOLDER] Add your real founding story, sourcing details, and
-          brand mission here before launch.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            to="/shop"
-            className="rounded-full bg-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
+    <PageContainer narrow>
+      <PageHero
+        eyebrow={`About ${STORE_INFO.name}`}
+        title="Simple, comfortable clothing for growing little ones."
+        description="KidsNest curates everyday clothing, warm winter wear, soft-sole footwear, and baby accessories for newborns through 4-year-olds."
+        breadcrumbs={[{ label: "Home", to: "/" }, { label: "About Us" }]}
+        actions={
+          <>
+            <Button to="/shop" variant="primary">
+              Browse Shop
+            </Button>
+            <Button to="/contact" variant="outline">
+              Contact Us
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-5 md:grid-cols-3">
+        {[
+          {
+            Icon: FiHeart,
+            title: "Curated Comfort",
+            text: `${products.length} real styles in our current catalog covering newborns to 4 years.`,
+          },
+          {
+            Icon: FiTruck,
+            title: "Upfront Shipping",
+            text: DELIVERY_SUMMARY,
+          },
+          {
+            Icon: FiShield,
+            title: "Honest Policies",
+            text: "No fabricated reviews or stats. Innerwear and swimwear follow strict product-only photography rules.",
+          },
+        ].map((card) => (
+          <div
+            key={card.title}
+            className="rounded-2xl border border-[#E9E5EF] bg-white p-6"
           >
-            Browse Shop
-          </Link>
-          <Link
-            to="/contact"
-            className="rounded-full border border-brand px-7 py-3 text-sm font-semibold text-brand transition hover:bg-sand"
-          >
-            Contact Us
-          </Link>
-        </div>
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAE4F5] text-[#30205F]">
+              <card.Icon size={20} aria-hidden="true" />
+            </span>
+            <h2 className="mt-4 font-display text-xl font-semibold text-[#30205F]">
+              {card.title}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[#85808F]">{card.text}</p>
+          </div>
+        ))}
       </div>
-    </div>
+
+      <div className="mt-8 rounded-2xl border border-[#E9E5EF] bg-white p-6 sm:p-8">
+        <h2 className="font-display text-2xl font-semibold text-[#30205F]">
+          Our Story
+        </h2>
+        <p className="mt-3 text-sm leading-7 text-[#85808F]">
+          [PLACEHOLDER] Add your verified founding story, fabric sourcing
+          standards, and team introduction here before launch.
+        </p>
+      </div>
+    </PageContainer>
   );
 }
 

@@ -1,35 +1,44 @@
 import { Link } from "react-router-dom";
+import { activeBrands } from "../../data/brands";
+import { products } from "../../data/products";
 import SectionHeading from "../ui/SectionHeading";
-
-const collections = [
-  { name: "Everyday Clothing", to: "/shop?category=Clothing" },
-  { name: "Winter Knits & Jackets", to: "/shop?category=Winter+Wear" },
-  { name: "Soft-Sole Footwear", to: "/category/footwear" },
-  { name: "Baby Caps & Add-ons", to: "/category/accessories" },
-  { name: "Boys Collection", to: "/category/boys" },
-  { name: "Girls Collection", to: "/category/girls" },
-];
 
 function FeaturedBrandsSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:px-8">
       <SectionHeading
-        eyebrow="Browse Faster"
-        title="Shop by Collection"
-        subtitle="Jump straight into the styles you need for your child."
+        eyebrow="Brand Directory"
+        title="Featured Brand"
+        subtitle="Only active brands with stocked inventory are listed."
         align="center"
       />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-        {collections.map((item) => (
-          <Link
-            key={item.name}
-            to={item.to}
-            className="flex min-h-[84px] items-center justify-center rounded-2xl border border-taupe bg-white p-4 text-center text-sm font-bold text-ink shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:bg-sand hover:text-brand"
-          >
-            {item.name}
-          </Link>
-        ))}
+      <div className="mx-auto flex max-w-2xl flex-wrap justify-center gap-4">
+        {activeBrands.map((brand) => {
+          const count = products.filter((p) => p.brandSlug === brand.slug).length;
+          return (
+            <Link
+              key={brand.id}
+              to={`/brand/${brand.slug}`}
+              className="flex w-full items-center gap-4 rounded-2xl border border-[#E9E5EF] bg-white p-5 shadow-[0_4px_16px_rgba(48,32,95,0.04)] transition hover:border-[#A58BCB] hover:shadow-[0_12px_28px_rgba(48,32,95,0.08)] sm:w-auto sm:min-w-[320px]"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#30205F] font-display text-xl font-bold text-white">
+                {brand.name[0]}
+              </span>
+              <div className="min-w-0 flex-1 text-left">
+                <h3 className="text-lg font-bold text-[#24202D]">
+                  {brand.name}
+                </h3>
+                <p className="text-xs text-[#85808F]">
+                  House Brand · {count} stocked products
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-[#60458E]">
+                Explore →
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

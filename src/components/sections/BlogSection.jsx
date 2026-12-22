@@ -6,32 +6,32 @@ const guides = [
     eyebrow: "Newborn Guide",
     title: "Essentials for 0–6 Months",
     description:
-      "Soft clothing sets, cozy booties, and gentle cotton caps for early months.",
+      "Soft ribbed bodysuits, knit socks, and gentle caps for early months.",
     to: "/category/baby",
-    image: "/category-images/1 month baby clothing.webp",
+    image: "/images/products/baby/peach-sage-baby-bodysuit.webp",
   },
   {
     eyebrow: "Winter Layering",
-    title: "Warm Sweaters & Jackets",
+    title: "Warm Hoodies & Jackets",
     description:
-      "Easy-to-layer knits and padded jackets sized for infants and toddlers.",
+      "Easy-to-layer cardigans and padded jackets sized for infants and toddlers.",
     to: "/shop?category=Winter+Wear",
-    image: "/nextimages/jacket 3 years baby.webp",
+    image: "/images/products/winter/teal-hooded-puffer-jacket.webp",
   },
   {
     eyebrow: "Toddler Picks",
     title: "Play-Ready Sets (2–4 Years)",
     description:
-      "Frocks, trousers, and shirt-and-pant outfits made for active days.",
+      "Frocks, joggers, and navy polo sets made for active days.",
     to: "/shop?age=2-4+years",
-    image: "/nextimages/shirt and pant 2 years boy.webp",
+    image: "/images/products/boys/navy-polo-shorts-set.webp",
   },
 ];
 
 function BlogSection() {
   return (
     <section className="bg-cream py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Shopping Guides"
           title="Helpful Picks by Stage"
@@ -44,7 +44,7 @@ function BlogSection() {
             <Link
               key={guide.title}
               to={guide.to}
-              className="group overflow-hidden rounded-3xl border border-taupe bg-white shadow-xs transition hover:-translate-y-1 hover:shadow-md"
+              className="group overflow-hidden rounded-2xl border border-[#E9E5EF] bg-white shadow-[0_4px_16px_rgba(48,32,95,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#A58BCB] hover:shadow-[0_14px_34px_rgba(48,32,95,0.08)]"
             >
               <div className="overflow-hidden bg-sand">
                 <img

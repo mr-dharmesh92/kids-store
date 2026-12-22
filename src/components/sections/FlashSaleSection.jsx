@@ -5,7 +5,7 @@ import { DELIVERY_SUMMARY } from "../../utils/pricing";
 function FlashSaleSection() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-[2rem] bg-brand p-8 text-white shadow-lg sm:p-12">
+      <div className="overflow-hidden rounded-2xl bg-brand p-8 text-white shadow-lg sm:p-12">
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-xl">
             <span className="inline-flex rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-sand">

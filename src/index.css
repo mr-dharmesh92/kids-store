@@ -1,36 +1,48 @@
 @import "tailwindcss";
 
 /* ===========================
-   DESIGN TOKENS (Brown / Cream)
+   DESIGN TOKENS (Lavender & Purple Luxury System)
 =========================== */
 
 @theme {
-  --color-brand: #5a322a;
-  --color-brand-hover: #46251e;
-  --color-brand-light: #8b6b5a;
-  --color-cream: #fcfaf8;
-  --color-sand: #f5eee8;
-  --color-taupe: #e8ddd2;
-  --color-taupe-deep: #ccbeb1;
-  --color-espresso: #2d1b17;
-  --color-ink: #3a241d;
-  --color-muted: #6b5b53;
+  /* Primary Brand Palette */
+  --color-purple-deep: #30205f;
+  --color-purple-hover: #24174a;
+  --color-purple-mid: #60458e;
+  --color-lavender: #a58bcb;
+  --color-lavender-light: #eae4f5;
+  --color-bg-app: #faf9fc;
+  --color-text-main: #24202d;
+  --color-text-secondary: #85808f;
+  --color-border-soft: #e9e5ef;
+
+  /* Mapped Aliases (keeps all pages strictly inside the lavender/purple system) */
+  --color-brand: #30205f;
+  --color-brand-hover: #24174a;
+  --color-brand-light: #60458e;
+  --color-cream: #faf9fc;
+  --color-sand: #eae4f5;
+  --color-taupe: #e9e5ef;
+  --color-taupe-deep: #d3c7e6;
+  --color-espresso: #30205f;
+  --color-ink: #24202d;
+  --color-muted: #85808f;
 
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
 }
 
 :root {
-  --primary: #5a322a;
-  --primary-hover: #46251e;
-  --primary-light: #8b6b5a;
-  --bg-main: #fcfaf8;
-  --bg-soft: #f5eee8;
-  --bg-taupe: #ccbeb1;
-  --card: #ffffff;
-  --border: #e8ddd2;
-  --text: #3a241d;
-  --text-light: #6b5b53;
+  --primary: #30205f;
+  --primary-hover: #24174a;
+  --secondary: #60458e;
+  --lavender: #a58bcb;
+  --lavender-light: #eae4f5;
+  --bg-main: #faf9fc;
+  --surface: #ffffff;
+  --border: #e9e5ef;
+  --text: #24202d;
+  --text-secondary: #85808f;
 }
 
 /* ===========================
@@ -65,7 +77,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--secondary);
     outline-offset: 2px;
   }
 
@@ -119,9 +131,9 @@
 .skeleton {
   background: linear-gradient(
     90deg,
-    #f5eee8 25%,
-    #ebe1d7 50%,
-    #f5eee8 75%
+    #f2eef8 25%,
+    #e5ddef 50%,
+    #f2eef8 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
@@ -148,13 +160,13 @@
 
 .swiper-button-prev,
 .swiper-button-next {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: #ffffff;
   color: var(--primary);
   border: 1px solid var(--border);
-  box-shadow: 0 8px 24px rgba(58, 36, 29, 0.1);
+  box-shadow: 0 8px 24px rgba(48, 32, 95, 0.1);
   transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
@@ -167,16 +179,17 @@
 
 .swiper-button-prev::after,
 .swiper-button-next::after {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .swiper-pagination-bullet {
-  background: var(--primary);
+  background: var(--secondary);
   opacity: 0.35;
 }
 
 .swiper-pagination-bullet-active {
+  background: var(--primary);
   opacity: 1;
   width: 24px;
   border-radius: 9999px;
@@ -185,13 +198,13 @@
 @media (max-width: 768px) {
   .swiper-button-prev,
   .swiper-button-next {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .swiper-button-prev::after,
   .swiper-button-next::after {
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 
@@ -205,16 +218,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-soft);
+  background: var(--bg-main);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--primary-light);
+  background: var(--lavender);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
+  background: var(--secondary);
 }
 
 /* ===========================

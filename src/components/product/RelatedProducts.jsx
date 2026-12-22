@@ -1,20 +1,14 @@
-import { products } from "../../data/products";
+import { getRelatedProducts } from "../../data/products";
 import ProductCard from "../ui/ProductCard";
 
 function RelatedProducts({ product }) {
-  const related = products
-    .filter(
-      (item) =>
-        item.category === product.category &&
-        item.id !== product.id
-    )
-    .slice(0, 4);
+  const related = getRelatedProducts(product, 4);
 
   if (related.length === 0) return null;
 
   return (
-    <section className="mt-20">
-      <h2 className="mb-8 text-3xl font-bold text-ink">
+    <section className="mt-14">
+      <h2 className="mb-6 text-2xl font-bold text-ink sm:text-3xl">
         Related Products
       </h2>
 

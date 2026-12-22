@@ -1,113 +1,158 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { FiGrid, FiList, FiSliders, FiX } from "react-icons/fi";
 import {
   products,
-  categories,
-  comingSoonCategories,
-  genders,
+  allColors,
+  allSizes,
   ages,
+  genders,
   brands,
 } from "../data/products";
+import {
+  categoryTree,
+  PHOTO_POLICY_NOTICE,
+  requiresProductOnlyPhoto,
+} from "../data/categoryTree";
 import { formatINR } from "../utils/pricing";
 import ProductCard from "../components/ui/ProductCard";
+import RecentlyViewed from "../components/product/RecentlyViewed";
+
+const PRODUCTS_PER_PAGE = 6;
 
 function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedCategory = searchParams.get("category") || "All";
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [view, setView] = useState("grid");
+
+  const selectedCatSlug = searchParams.get("cat") || "";
+  const selectedSubSlug = searchParams.get("sub") || "";
+  const selectedLegacyCategory = searchParams.get("category") || "All";
   const selectedGender = searchParams.get("gender") || "All";
   const selectedAge = searchParams.get("age") || "All";
   const selectedBrand = searchParams.get("brand") || "All";
+  const selectedColor = searchParams.get("color") || "All";
+  const selectedSize = searchParams.get("size") || "All";
+  const inStockOnly = searchParams.get("inStock") === "1";
+  const maxPrice = Number(searchParams.get("maxPrice")) || 1500;
+  const sortBy = searchParams.get("sort") || "default";
   const searchTerm = searchParams.get("q") || "";
-  const [priceCap, setPriceCap] = useState(1500);
-  const [sortBy, setSortBy] = useState("default");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const PRODUCTS_PER_PAGE = 6;
+  const urlPage = Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1);
 
-  const isComingSoonCategory = comingSoonCategories.includes(selectedCategory);
-
-  const updateParam = (key, value) => {
+  const updateParams = (updates, resetPage = true) => {
     const next = new URLSearchParams(searchParams);
-    if (!value || value === "All") {
-      next.delete(key);
-    } else {
-      next.set(key, value);
+    for (const [key, val] of Object.entries(updates)) {
+      if (
+        val === "" ||
+        val === null ||
+        val === undefined ||
+        val === "All" ||
+        (key === "maxPrice" && Number(val) >= 1500) ||
+        (key === "sort" && val === "default") ||
+        (key === "inStock" && !val)
+      ) {
+        next.delete(key);
+      } else {
+        next.set(key, val === true ? "1" : String(val));
+      }
     }
+    if (resetPage) next.delete("page");
     setSearchParams(next, { replace: true });
-    setCurrentPage(1);
-  };
-
-  const setSelectedCategory = (value) => updateParam("category", value);
-  const setSelectedGender = (value) => updateParam("gender", value);
-  const setSelectedAge = (value) => updateParam("age", value);
-  const setSelectedBrand = (value) => updateParam("brand", value);
-  const setSearchTerm = (value) => updateParam("q", value);
-
-  const handleFilterChange = (setter) => (value) => {
-    setter(value);
-    setCurrentPage(1);
   };
 
   const resetFilters = () => {
     setSearchParams({}, { replace: true });
-    setPriceCap(1500);
-    setSortBy("default");
-    setCurrentPage(1);
   };
 
+  const showPhotoRule = requiresProductOnlyPhoto(
+    selectedCatSlug,
+    selectedSubSlug
+  );
+
   const filteredProducts = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
+    const q = searchTerm.trim().toLowerCase();
 
-    const filtered = products.filter((product) => {
-      const matchesCategory =
-        selectedCategory === "All" || product.category === selectedCategory;
-
-      const matchesGender =
-        selectedGender === "All" ||
-        product.gender.toLowerCase() === selectedGender.toLowerCase();
-
-      const matchesAge =
-        selectedAge === "All" || product.age === selectedAge;
-
-      const matchesBrand =
-        selectedBrand === "All" || product.brand === selectedBrand;
-
-      const matchesPrice = product.price <= priceCap;
-
-      const matchesSearch =
-        !query ||
-        product.title.toLowerCase().includes(query) ||
-        product.brand.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query) ||
-        product.age.toLowerCase().includes(query);
-
-      return (
-        matchesCategory &&
-        matchesGender &&
-        matchesAge &&
-        matchesBrand &&
-        matchesPrice &&
-        matchesSearch
-      );
+    const matched = products.filter((product) => {
+      if (selectedCatSlug && product.categorySlug !== selectedCatSlug) {
+        return false;
+      }
+      if (selectedSubSlug && product.subcategorySlug !== selectedSubSlug) {
+        return false;
+      }
+      if (
+        selectedLegacyCategory !== "All" &&
+        product.category.toLowerCase() !== selectedLegacyCategory.toLowerCase()
+      ) {
+        return false;
+      }
+      if (
+        selectedGender !== "All" &&
+        product.gender.toLowerCase() !== selectedGender.toLowerCase()
+      ) {
+        return false;
+      }
+      if (selectedAge !== "All" && product.age !== selectedAge) {
+        return false;
+      }
+      if (
+        selectedBrand !== "All" &&
+        product.brand.toLowerCase() !== selectedBrand.toLowerCase()
+      ) {
+        return false;
+      }
+      if (
+        selectedColor !== "All" &&
+        !product.variants.some((v) => v.color === selectedColor)
+      ) {
+        return false;
+      }
+      if (
+        selectedSize !== "All" &&
+        !product.variants.some((v) => v.ageSize === selectedSize)
+      ) {
+        return false;
+      }
+      if (inStockOnly && product.totalStock <= 0) {
+        return false;
+      }
+      if (product.price > maxPrice) {
+        return false;
+      }
+      if (q) {
+        const hay = `${product.title} ${product.brand} ${product.category} ${product.subcategory} ${product.age} ${product.gender}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
     });
 
     switch (sortBy) {
       case "low":
-        return [...filtered].sort((a, b) => a.price - b.price);
+        return [...matched].sort((a, b) => a.price - b.price);
       case "high":
-        return [...filtered].sort((a, b) => b.price - a.price);
+        return [...matched].sort((a, b) => b.price - a.price);
       case "name":
-        return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+        return [...matched].sort((a, b) => a.title.localeCompare(b.title));
+      case "discount":
+        return [...matched].sort(
+          (a, b) =>
+            (b.originalPrice - b.price) / b.originalPrice -
+            (a.originalPrice - a.price) / a.originalPrice
+        );
       default:
-        return filtered;
+        return matched;
     }
   }, [
-    selectedCategory,
+    selectedCatSlug,
+    selectedSubSlug,
+    selectedLegacyCategory,
     selectedGender,
     selectedAge,
     selectedBrand,
-    priceCap,
+    selectedColor,
+    selectedSize,
+    inStockOnly,
+    maxPrice,
     searchTerm,
     sortBy,
   ]);
@@ -120,17 +165,60 @@ function ShopPage() {
   }, [filtersOpen]);
 
   const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
-  const safePage = totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
-
+  const safePage = totalPages > 0 ? Math.min(urlPage, totalPages) : 1;
   const currentProducts = filteredProducts.slice(
     (safePage - 1) * PRODUCTS_PER_PAGE,
     safePage * PRODUCTS_PER_PAGE
   );
 
+  const activeChips = [
+    searchTerm && { label: `Search: ${searchTerm}`, clear: () => updateParams({ q: "" }) },
+    selectedCatSlug && {
+      label: `Category: ${categoryTree.find((c) => c.slug === selectedCatSlug)?.name || selectedCatSlug}`,
+      clear: () => updateParams({ cat: "", sub: "" }),
+    },
+    selectedSubSlug && {
+      label: `Type: ${selectedSubSlug}`,
+      clear: () => updateParams({ sub: "" }),
+    },
+    selectedLegacyCategory !== "All" && {
+      label: `Category: ${selectedLegacyCategory}`,
+      clear: () => updateParams({ category: "" }),
+    },
+    selectedGender !== "All" && {
+      label: `For: ${selectedGender}`,
+      clear: () => updateParams({ gender: "" }),
+    },
+    selectedAge !== "All" && {
+      label: `Age: ${selectedAge}`,
+      clear: () => updateParams({ age: "" }),
+    },
+    selectedBrand !== "All" && {
+      label: `Brand: ${selectedBrand}`,
+      clear: () => updateParams({ brand: "" }),
+    },
+    selectedColor !== "All" && {
+      label: `Color: ${selectedColor}`,
+      clear: () => updateParams({ color: "" }),
+    },
+    selectedSize !== "All" && {
+      label: `Size: ${selectedSize}`,
+      clear: () => updateParams({ size: "" }),
+    },
+    inStockOnly && {
+      label: "In stock only",
+      clear: () => updateParams({ inStock: false }),
+    },
+    maxPrice < 1500 && {
+      label: `Max ${formatINR(maxPrice)}`,
+      clear: () => updateParams({ maxPrice: 1500 }),
+    },
+  ].filter(Boolean);
+
   const filterControls = (
     <div className="space-y-6">
       <div>
-        <label htmlFor="shop-search" className="mb-2 block text-sm font-semibold text-[#3A241D]">
+        <label htmlFor="shop-search" className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink">
           Search
         </label>
         <input
@@ -138,87 +226,183 @@ function ShopPage() {
           type="text"
           placeholder="Search products..."
           value={searchTerm}
-          onChange={(e) => handleFilterChange(setSearchTerm)(e.target.value)}
-          className="w-full rounded-xl border border-[#E8DDD2] px-4 py-3 outline-none focus:border-[#5A322A]"
+          onChange={(e) => updateParams({ q: e.target.value })}
+          className="w-full rounded-xl border border-taupe px-3.5 py-2.5 text-sm outline-none focus:border-brand"
         />
       </div>
 
+      {/* Category Tree */}
       <div>
-        <h2 className="mb-3 font-bold text-[#3A241D]">Category</h2>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((category) => {
-            const isSoon = comingSoonCategories.includes(category);
+        <h2 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-ink">
+          Categories
+        </h2>
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => updateParams({ cat: "", sub: "", category: "" })}
+            className={`w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+              !selectedCatSlug && selectedLegacyCategory === "All"
+                ? "bg-brand text-white"
+                : "bg-sand text-ink hover:bg-taupe"
+            }`}
+          >
+            All Categories
+          </button>
+
+          {categoryTree.map((cat) => {
+            const isActiveCat = selectedCatSlug === cat.slug;
             return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => handleFilterChange(setSelectedCategory)(category)}
-                className={`rounded-full px-3 py-2 text-sm transition ${
-                  selectedCategory === category
-                    ? "bg-[#5A322A] text-white"
-                    : "bg-[#F5EEE8] text-[#3A241D] hover:bg-[#E8DDD2]"
-                }`}
-              >
-                {category}
-                {isSoon ? " (Soon)" : ""}
-              </button>
+              <div key={cat.id} className="rounded-xl border border-taupe/70 bg-cream/60 p-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateParams({ cat: isActiveCat ? "" : cat.slug, sub: "", category: "" })
+                  }
+                  className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs font-bold transition ${
+                    isActiveCat
+                      ? "bg-brand text-white"
+                      : "text-ink hover:bg-sand"
+                  }`}
+                >
+                  <span>{cat.name}</span>
+                  {cat.requiresProductOnlyPhoto && (
+                    <span className="text-[10px] opacity-80">Product-only</span>
+                  )}
+                </button>
+
+                {isActiveCat && (
+                  <div className="mt-2 flex flex-wrap gap-1.5 px-1">
+                    {cat.subcategories.map((sc) => (
+                      <button
+                        key={sc.slug}
+                        type="button"
+                        onClick={() =>
+                          updateParams({
+                            cat: cat.slug,
+                            sub: selectedSubSlug === sc.slug ? "" : sc.slug,
+                          })
+                        }
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                          selectedSubSlug === sc.slug
+                            ? "bg-brand text-white"
+                            : "bg-white text-ink hover:bg-sand"
+                        }`}
+                      >
+                        {sc.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
       </div>
 
+      {/* Gender */}
       <div>
-        <h2 className="mb-3 font-bold text-[#3A241D]">For</h2>
-        <div className="flex flex-wrap gap-2">
-          {genders.map((gender) => (
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink">
+          For
+        </h2>
+        <div className="flex flex-wrap gap-1.5">
+          {genders.map((g) => (
             <button
-              key={gender}
+              key={g}
               type="button"
-              onClick={() => handleFilterChange(setSelectedGender)(gender)}
-              className={`rounded-full px-3 py-2 text-sm transition ${
-                selectedGender === gender
-                  ? "bg-[#5A322A] text-white"
-                  : "bg-[#F5EEE8] text-[#3A241D] hover:bg-[#E8DDD2]"
+              onClick={() => updateParams({ gender: g })}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                selectedGender === g
+                  ? "bg-brand text-white"
+                  : "bg-sand text-ink hover:bg-taupe"
               }`}
             >
-              {gender}
+              {g}
             </button>
           ))}
         </div>
       </div>
 
+      {/* Age */}
       <div>
-        <h2 className="mb-3 font-bold text-[#3A241D]">Age</h2>
-        <div className="flex flex-wrap gap-2">
-          {ages.map((age) => (
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink">
+          Age Group
+        </h2>
+        <div className="flex flex-wrap gap-1.5">
+          {ages.map((a) => (
             <button
-              key={age}
+              key={a}
               type="button"
-              onClick={() => handleFilterChange(setSelectedAge)(age)}
-              className={`rounded-full px-3 py-2 text-sm transition ${
-                selectedAge === age
-                  ? "bg-[#5A322A] text-white"
-                  : "bg-[#F5EEE8] text-[#3A241D] hover:bg-[#E8DDD2]"
+              onClick={() => updateParams({ age: a })}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                selectedAge === a
+                  ? "bg-brand text-white"
+                  : "bg-sand text-ink hover:bg-taupe"
               }`}
             >
-              {age}
+              {a}
             </button>
           ))}
         </div>
       </div>
 
+      {/* Size */}
       <div>
-        <h2 className="mb-3 font-bold text-[#3A241D]">Brand</h2>
-        <div className="flex flex-wrap gap-2">
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink">
+          Size
+        </h2>
+        <div className="flex flex-wrap gap-1.5">
+          {["All", ...allSizes].map((size) => (
+            <button
+              key={size}
+              type="button"
+              onClick={() => updateParams({ size })}
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                selectedSize === size
+                  ? "border-brand bg-brand text-white"
+                  : "border-taupe bg-white text-ink hover:border-brand"
+              }`}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Color */}
+      <div>
+        <label htmlFor="color-select" className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink">
+          Color
+        </label>
+        <select
+          id="color-select"
+          value={selectedColor}
+          onChange={(e) => updateParams({ color: e.target.value })}
+          className="w-full rounded-xl border border-taupe bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-brand"
+        >
+          <option value="All">All Colors</option>
+          {allColors.map((color) => (
+            <option key={color} value={color}>
+              {color}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Brand */}
+      <div>
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink">
+          Brand
+        </h2>
+        <div className="flex flex-wrap gap-1.5">
           {brands.map((brand) => (
             <button
               key={brand}
               type="button"
-              onClick={() => handleFilterChange(setSelectedBrand)(brand)}
-              className={`rounded-full px-3 py-2 text-sm transition ${
+              onClick={() => updateParams({ brand })}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                 selectedBrand === brand
-                  ? "bg-[#5A322A] text-white"
-                  : "bg-[#F5EEE8] text-[#3A241D] hover:bg-[#E8DDD2]"
+                  ? "bg-brand text-white"
+                  : "bg-sand text-ink hover:bg-taupe"
               }`}
             >
               {brand}
@@ -227,8 +411,9 @@ function ShopPage() {
         </div>
       </div>
 
+      {/* Price */}
       <div>
-        <label htmlFor="price-range" className="mb-3 block font-bold text-[#3A241D]">
+        <label htmlFor="price-range" className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink">
           Maximum Price
         </label>
         <input
@@ -237,36 +422,46 @@ function ShopPage() {
           min="200"
           max="1500"
           step="50"
-          value={priceCap}
-          onChange={(e) => handleFilterChange(setPriceCap)(Number(e.target.value))}
-          className="w-full accent-[#5A322A]"
+          value={maxPrice}
+          onChange={(e) => updateParams({ maxPrice: Number(e.target.value) })}
+          className="w-full accent-brand"
         />
-        <p className="mt-2 font-semibold text-[#5A322A]">
-          Up to {formatINR(priceCap)}
+        <p className="mt-1.5 text-sm font-semibold text-brand">
+          Up to {formatINR(maxPrice)}
         </p>
       </div>
+
+      {/* In Stock */}
+      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
+        <input
+          type="checkbox"
+          checked={inStockOnly}
+          onChange={(e) => updateParams({ inStock: e.target.checked })}
+          className="h-4 w-4 accent-brand"
+        />
+        In stock only
+      </label>
 
       <button
         type="button"
         onClick={resetFilters}
-        className="w-full rounded-full border border-[#5A322A] px-4 py-2.5 text-sm font-semibold text-[#5A322A] transition hover:bg-[#F5EEE8]"
+        className="w-full rounded-full border border-brand px-4 py-2.5 text-xs font-semibold text-brand transition hover:bg-sand"
       >
-        Reset Filters
+        Clear All Filters
       </button>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-3xl font-black text-[#3A241D] sm:text-4xl">
+          <h1 className="text-3xl font-bold text-ink sm:text-4xl">
             Shop Products
           </h1>
-          <p className="text-[#7B6B63]">
-            {isComingSoonCategory
-              ? `${selectedCategory} — Coming Soon`
-              : `${filteredProducts.length} Products Found`}
+          <p className="mt-1 text-sm text-muted">
+            {filteredProducts.length} product
+            {filteredProducts.length === 1 ? "" : "s"} found
           </p>
         </div>
 
@@ -274,52 +469,126 @@ function ShopPage() {
           <button
             type="button"
             onClick={() => setFiltersOpen(true)}
-            className="rounded-full border border-[#E8DDD2] bg-white px-5 py-3 text-sm font-semibold text-[#3A241D] transition hover:border-[#5A322A] lg:hidden"
+            className="inline-flex items-center gap-2 rounded-full border border-taupe bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand lg:hidden"
           >
+            <FiSliders size={15} />
             Filters
+            {activeChips.length > 0 && ` (${activeChips.length})`}
           </button>
 
           <select
             aria-label="Sort products"
             value={sortBy}
-            onChange={(e) => handleFilterChange(setSortBy)(e.target.value)}
-            className="rounded-xl border border-[#E8DDD2] bg-white px-4 py-3 text-[#3A241D] outline-none focus:border-[#5A322A]"
+            onChange={(e) => updateParams({ sort: e.target.value })}
+            className="rounded-full border border-taupe bg-white px-4 py-2.5 text-sm text-ink outline-none focus:border-brand"
           >
             <option value="default">Sort By</option>
             <option value="low">Price Low → High</option>
             <option value="high">Price High → Low</option>
+            <option value="discount">Biggest Discount</option>
             <option value="name">Name A → Z</option>
           </select>
+
+          <div
+            role="group"
+            aria-label="View layout"
+            className="flex items-center rounded-full border border-taupe bg-white p-1"
+          >
+            <button
+              type="button"
+              onClick={() => setView("grid")}
+              aria-label="Grid view"
+              aria-pressed={view === "grid"}
+              className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
+                view === "grid"
+                  ? "bg-brand text-white"
+                  : "text-muted hover:text-brand"
+              }`}
+            >
+              <FiGrid size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("list")}
+              aria-label="List view"
+              aria-pressed={view === "list"}
+              className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
+                view === "list"
+                  ? "bg-brand text-white"
+                  : "text-muted hover:text-brand"
+              }`}
+            >
+              <FiList size={15} />
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-        <aside className="hidden h-fit rounded-3xl border border-[#E8DDD2] bg-white p-5 shadow-sm lg:block">
+      {/* Active Filter Chips */}
+      {activeChips.length > 0 && (
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          {activeChips.map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              onClick={chip.clear}
+              className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1 text-xs font-semibold text-brand hover:bg-taupe"
+            >
+              {chip.label}
+              <FiX size={13} aria-hidden="true" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="text-xs font-semibold text-muted underline hover:text-brand"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+
+      {showPhotoRule && (
+        <div className="mb-6 rounded-2xl border border-brand-light/40 bg-sand p-4 text-xs leading-5 text-ink">
+          {PHOTO_POLICY_NOTICE}
+        </div>
+      )}
+
+      <div className="grid gap-8 lg:grid-cols-[290px_1fr]">
+        <aside className="hidden h-fit rounded-2xl border border-taupe bg-white p-5 shadow-xs lg:block">
           {filterControls}
         </aside>
 
         <div>
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div
+            className={
+              view === "list"
+                ? "space-y-4"
+                : "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+            }
+          >
             {filteredProducts.length > 0 ? (
               currentProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} view={view} />
               ))
             ) : (
-              <div className="col-span-full rounded-3xl border border-[#E8DDD2] bg-white p-10 text-center shadow-sm">
-                <h2 className="text-2xl font-bold text-[#3A241D]">
-                  {isComingSoonCategory
-                    ? `${selectedCategory} — Coming Soon`
+              <div className="col-span-full rounded-2xl border border-taupe bg-white p-10 text-center shadow-xs">
+                <h2 className="text-2xl font-bold text-ink">
+                  {selectedCatSlug === "innerwear" ||
+                  selectedSubSlug === "swimwear"
+                    ? "Coming Soon"
                     : "No Products Found"}
                 </h2>
-                <p className="mt-3 text-[#7B6B63]">
-                  {isComingSoonCategory
-                    ? `Our ${selectedCategory} collection is being curated. Browse our clothing, winter wear, footwear, and accessories in the meantime.`
-                    : "Try changing or resetting your filters."}
+                <p className="mx-auto mt-3 max-w-md text-sm text-muted">
+                  {selectedCatSlug === "innerwear" ||
+                  selectedSubSlug === "swimwear"
+                    ? "Real inventory for this collection hasn't been added yet. All photos will follow our product-only (flat-lay / mannequin) policy."
+                    : "Try changing or clearing your filters to explore all available products."}
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-6 rounded-full bg-[#5A322A] px-6 py-3 font-semibold text-white transition hover:bg-[#4A2720]"
+                  className="mt-6 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
                 >
                   View All Products
                 </button>
@@ -328,12 +597,15 @@ function ShopPage() {
           </div>
 
           {totalPages > 1 && (
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <nav
+              aria-label="Pagination"
+              className="mt-10 flex flex-wrap items-center justify-center gap-2.5"
+            >
               <button
                 type="button"
                 disabled={safePage === 1}
-                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                className="rounded-xl border border-[#E8DDD2] bg-white px-4 py-2 text-[#3A241D] disabled:opacity-50"
+                onClick={() => updateParams({ page: safePage - 1 }, false)}
+                className="rounded-xl border border-taupe bg-white px-4 py-2 text-sm font-medium text-ink disabled:opacity-45"
               >
                 Previous
               </button>
@@ -341,11 +613,12 @@ function ShopPage() {
                 <button
                   key={index}
                   type="button"
-                  onClick={() => setCurrentPage(index + 1)}
-                  className={`rounded-xl px-4 py-2 ${
+                  aria-current={safePage === index + 1 ? "page" : undefined}
+                  onClick={() => updateParams({ page: index + 1 }, false)}
+                  className={`rounded-xl px-4 py-2 text-sm font-semibold ${
                     safePage === index + 1
-                      ? "bg-[#5A322A] text-white"
-                      : "border border-[#E8DDD2] bg-white text-[#3A241D]"
+                      ? "bg-brand text-white"
+                      : "border border-taupe bg-white text-ink hover:bg-sand"
                   }`}
                 >
                   {index + 1}
@@ -354,49 +627,56 @@ function ShopPage() {
               <button
                 type="button"
                 disabled={safePage === totalPages}
-                onClick={() =>
-                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                }
-                className="rounded-xl border border-[#E8DDD2] bg-white px-4 py-2 text-[#3A241D] disabled:opacity-50"
+                onClick={() => updateParams({ page: safePage + 1 }, false)}
+                className="rounded-xl border border-taupe bg-white px-4 py-2 text-sm font-medium text-ink disabled:opacity-45"
               >
                 Next
               </button>
-            </div>
+            </nav>
           )}
         </div>
       </div>
 
+      <RecentlyViewed title="Recently Viewed" />
+
+      {/* Mobile Filter Drawer */}
       <AnimatePresence>
         {filtersOpen && (
           <>
             <motion.div
-              className="fixed inset-0 z-[9500] bg-black/40 lg:hidden"
+              className="fixed inset-0 z-[9500] bg-espresso/45 backdrop-blur-[2px] lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setFiltersOpen(false)}
+              aria-hidden="true"
             />
             <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Shop filters"
               initial={{ x: -320 }}
               animate={{ x: 0 }}
               exit={{ x: -320 }}
-              transition={{ type: "spring", stiffness: 260, damping: 28 }}
-              className="fixed left-0 top-0 z-[9600] h-full w-72 overflow-y-auto border-r border-[#E8DDD2] bg-white p-6 shadow-2xl lg:hidden"
+              transition={{ type: "spring", stiffness: 300, damping: 32 }}
+              className="fixed left-0 top-0 z-[9600] h-full w-80 max-w-[88vw] overflow-y-auto border-r border-taupe bg-cream p-5 shadow-2xl lg:hidden"
             >
-              <div className="mb-6 flex items-center justify-between">
+              <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[#8B6B5A]">
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand-light">
                     Filters
                   </p>
-                  <p className="text-sm text-[#7B6B63]">Refine your search</p>
+                  <p className="text-xs text-muted">
+                    {filteredProducts.length} products match
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setFiltersOpen(false)}
                   aria-label="Close filters"
-                  className="rounded-2xl bg-[#F5EEE8] p-2 text-[#5A322A]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-sand text-brand"
                 >
-                  ✕
+                  <FiX size={18} />
                 </button>
               </div>
 
@@ -405,9 +685,9 @@ function ShopPage() {
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
-                className="mt-6 w-full rounded-full bg-[#5A322A] px-6 py-3 font-semibold text-white transition hover:bg-[#4A2720]"
+                className="mt-6 w-full rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
               >
-                Apply Filters
+                Show {filteredProducts.length} Products
               </button>
             </motion.aside>
           </>

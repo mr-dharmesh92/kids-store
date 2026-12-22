@@ -2,154 +2,151 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import toast from "react-hot-toast";
+import { useAuth } from "../context/useAuth";
+import { getApiErrorMessage } from "../services/api";
+import AuthLayout from "../components/layout/AuthLayout";
+import { FormInput } from "../components/ui/FormInput";
+import Button from "../components/ui/Button";
 
 function SignupPage() {
   const navigate = useNavigate();
+  const { register, backendAvailable, dbReady } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
+  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (
-      !formData.name.trim() ||
-      !formData.email.trim() ||
-      !formData.password ||
-      !formData.confirmPassword
-    ) {
-      toast.error("Please fill all fields.");
-      return;
+    const nextErrors = {};
+    if (formData.name.trim().length < 2) {
+      nextErrors.name = "Please enter your full name.";
     }
-
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      nextErrors.email = "Enter a valid email address.";
+    }
     if (formData.password.length < 8) {
-      toast.error("Password must be at least 8 characters.");
-      return;
+      nextErrors.password = "Password must be at least 8 characters.";
     }
-
     if (formData.password !== formData.confirmPassword) {
-      toast.error("Passwords do not match.");
+      nextErrors.confirmPassword = "Passwords do not match.";
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
 
-    toast.success("Demo preview: account creation connects in Phase 4.");
-    navigate("/login");
+    setSubmitting(true);
+    try {
+      await register({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      toast.success("Account created successfully!");
+      navigate("/account");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Registration failed."));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-taupe bg-white p-8 shadow-sm">
-        <Link to="/" className="mb-6 flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand font-display text-lg font-bold text-white">
-            K
-          </span>
-          <span className="font-display text-2xl font-bold text-brand">
-            KidsNest
-          </span>
-        </Link>
-
-        <h1 className="text-center text-3xl font-bold text-ink">
-          Create Account
-        </h1>
-        <p className="mb-7 mt-2 text-center text-sm text-muted">
-          Join KidsNest to track orders and save favorites
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="signup-name" className="mb-1.5 block text-sm font-semibold text-ink">
-              Full Name
-            </label>
-            <input
-              id="signup-name"
-              type="text"
-              name="name"
-              placeholder="Your full name"
-              value={formData.name}
-              onChange={handleChange}
-              className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="signup-email" className="mb-1.5 block text-sm font-semibold text-ink">
-              Email Address
-            </label>
-            <input
-              id="signup-email"
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="signup-password" className="mb-1.5 block text-sm font-semibold text-ink">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="signup-password"
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="At least 8 characters"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-taupe px-4 py-3 pr-12 text-sm outline-none focus:border-brand"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-brand"
-              >
-                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="signup-confirm" className="mb-1.5 block text-sm font-semibold text-ink">
-              Confirm Password
-            </label>
-            <input
-              id="signup-confirm"
-              type={showPassword ? "text" : "password"}
-              name="confirmPassword"
-              placeholder="Re-enter password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full rounded-full bg-brand py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
-          >
-            Create Account
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-muted">
+    <AuthLayout
+      title="Create Account"
+      subtitle="Join KidsNest to save favorites and track future orders."
+      demoNotice={
+        !backendAvailable
+          ? "Backend API is not running on http://localhost:5000. Start it with `npm run server:dev`."
+          : !dbReady
+            ? "Backend API is running, but MongoDB is not connected. Set MONGODB_URI in server/.env and start MongoDB."
+            : undefined
+      }
+      footer={
+        <p>
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-brand hover:underline">
+          <Link to="/login" className="font-semibold text-[#30205F] hover:underline">
             Log In
           </Link>
         </p>
-      </div>
-    </div>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <FormInput
+          id="signup-name"
+          label="Full Name"
+          type="text"
+          name="name"
+          autoComplete="name"
+          placeholder="Your full name"
+          value={formData.name}
+          onChange={handleChange}
+          error={errors.name}
+        />
+
+        <FormInput
+          id="signup-email"
+          label="Email Address"
+          type="email"
+          name="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={formData.email}
+          onChange={handleChange}
+          error={errors.email}
+        />
+
+        <FormInput
+          id="signup-password"
+          label="Password"
+          type={showPassword ? "text" : "password"}
+          name="password"
+          autoComplete="new-password"
+          placeholder="At least 8 characters"
+          value={formData.password}
+          onChange={handleChange}
+          error={errors.password}
+          rightElement={
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="p-1 text-[#85808F] transition hover:text-[#30205F]"
+            >
+              {showPassword ? <FiEyeOff size={17} /> : <FiEye size={17} />}
+            </button>
+          }
+        />
+
+        <FormInput
+          id="signup-confirm"
+          label="Confirm Password"
+          type={showPassword ? "text" : "password"}
+          name="confirmPassword"
+          autoComplete="new-password"
+          placeholder="Re-enter password"
+          value={formData.confirmPassword}
+          onChange={handleChange}
+          error={errors.confirmPassword}
+        />
+
+        <Button type="submit" fullWidth size="lg" loading={submitting} className="mt-2">
+          Create Account
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }
 

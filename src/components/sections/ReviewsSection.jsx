@@ -4,7 +4,7 @@ import SectionHeading from "../ui/SectionHeading";
 function ReviewsSection() {
   return (
     <section className="bg-sand py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Customer Feedback"
           title="Verified Buyer Reviews"
@@ -12,7 +12,7 @@ function ReviewsSection() {
           align="center"
         />
 
-        <div className="mx-auto max-w-2xl rounded-3xl border border-dashed border-brand-light/50 bg-white p-10 text-center shadow-xs">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-[#A58BCB]/60 bg-white p-10 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sand text-brand">
             <FiMessageSquare size={24} aria-hidden="true" />
           </div>

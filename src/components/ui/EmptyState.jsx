@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 function EmptyState({ icon, title, description, actionLabel, actionTo, onAction }) {
   return (
-    <div className="rounded-3xl border border-taupe bg-white p-10 text-center shadow-sm">
+    <div className="rounded-2xl border border-taupe bg-white p-10 text-center shadow-sm">
       {icon && (
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sand text-brand">
           {icon}

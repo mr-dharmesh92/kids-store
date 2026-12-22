@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { FiClock, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import toast from "react-hot-toast";
+import { api, getApiErrorMessage } from "../services/api";
+import PageContainer from "../components/ui/PageContainer";
+import PageHero from "../components/ui/PageHero";
+import { FormInput, FormTextarea } from "../components/ui/FormInput";
+import Button from "../components/ui/Button";
 import { STORE_INFO } from "../config/store";
 
 function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = "Please enter your name.";
@@ -21,120 +27,135 @@ function ContactPage() {
       setErrors(nextErrors);
       return;
     }
-    toast.success("Message validated! Email delivery connects in Phase 4.");
-    setForm({ name: "", email: "", message: "" });
-    setErrors({});
+
+    setSubmitting(true);
+    try {
+      const { data } = await api.post("/contact", form);
+      toast.success(data.message || "Inquiry submitted.");
+      setForm({ name: "", email: "", message: "" });
+      setErrors({});
+    } catch (err) {
+      toast.error(
+        getApiErrorMessage(err, "Backend offline — inquiry was not saved.")
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="rounded-[2rem] border border-taupe bg-sand p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-light">
-            Contact
-          </p>
-          <h1 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">
-            We&apos;d love to hear from you.
-          </h1>
-          <p className="mt-4 text-sm leading-7 text-muted">
-            Questions about sizing, products, or orders? Send us a message or
-            reach out using the details below.
+    <PageContainer>
+      <PageHero
+        eyebrow="Customer Support"
+        title="We'd love to hear from you."
+        description="Questions about sizing, orders, or upcoming collections? Reach out using the details below or preview our contact form."
+        breadcrumbs={[{ label: "Home", to: "/" }, { label: "Contact Us" }]}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="rounded-2xl border border-[#E9E5EF] bg-[#EAE4F5]/65 p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-semibold text-[#30205F]">
+            Store Details
+          </h2>
+          <p className="mt-2 text-sm text-[#24202D]/80">
+            Fields marked [PLACEHOLDER] can be updated once finalized.
           </p>
 
-          <ul className="mt-8 space-y-5 text-sm text-ink">
-            <li className="flex items-start gap-3">
-              <FiMapPin className="mt-1 shrink-0 text-brand" aria-hidden="true" />
-              <span>{STORE_INFO.location}</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <FiMail className="shrink-0 text-brand" aria-hidden="true" />
-              <a href={`mailto:${STORE_INFO.email}`} className="hover:text-brand hover:underline">
-                {STORE_INFO.email}
-              </a>
-            </li>
-            <li className="flex items-center gap-3">
-              <FiPhone className="shrink-0 text-brand" aria-hidden="true" />
-              <span>{STORE_INFO.phone}</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <FiClock className="mt-1 shrink-0 text-brand" aria-hidden="true" />
-              <span>{STORE_INFO.hours}</span>
-            </li>
+          <ul className="mt-7 space-y-5 text-sm text-[#24202D]">
+            {[
+              { Icon: FiMapPin, label: "Location", value: STORE_INFO.location },
+              {
+                Icon: FiMail,
+                label: "Email",
+                value: STORE_INFO.email,
+                href: `mailto:${STORE_INFO.email}`,
+              },
+              { Icon: FiPhone, label: "Phone", value: STORE_INFO.phone },
+              { Icon: FiClock, label: "Hours", value: STORE_INFO.hours },
+            ].map((item) => (
+              <li key={item.label} className="flex items-start gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#30205F] shadow-xs">
+                  <item.Icon size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#60458E]">
+                    {item.label}
+                  </p>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      className="mt-0.5 block font-medium hover:text-[#30205F] hover:underline"
+                    >
+                      {item.value}
+                    </a>
+                  ) : (
+                    <p className="mt-0.5 font-medium">{item.value}</p>
+                  )}
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
 
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="space-y-5 rounded-[2rem] border border-taupe bg-white p-8 shadow-xs"
+          className="space-y-5 rounded-2xl border border-[#E9E5EF] bg-white p-6 shadow-[0_6px_24px_rgba(48,32,95,0.04)] sm:p-8"
         >
-          <h2 className="text-2xl font-bold text-ink">Send a Message</h2>
-
-          <div>
-            <label htmlFor="contact-name" className="mb-1.5 block text-sm font-semibold text-ink">
-              Name
-            </label>
-            <input
-              id="contact-name"
-              type="text"
-              value={form.name}
-              onChange={(e) => {
-                setForm({ ...form, name: e.target.value });
-                if (errors.name) setErrors({ ...errors, name: "" });
-              }}
-              placeholder="Your name"
-              className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
-            />
-            {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-2xl font-semibold text-[#30205F]">
+              Send a Message
+            </h2>
+            <span className="rounded-full bg-[#EAE4F5] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#30205F]">
+              Demo Form
+            </span>
           </div>
 
-          <div>
-            <label htmlFor="contact-email" className="mb-1.5 block text-sm font-semibold text-ink">
-              Email
-            </label>
-            <input
-              id="contact-email"
-              type="email"
-              value={form.email}
-              onChange={(e) => {
-                setForm({ ...form, email: e.target.value });
-                if (errors.email) setErrors({ ...errors, email: "" });
-              }}
-              placeholder="you@example.com"
-              className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
-            />
-            {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
-          </div>
+          <FormInput
+            id="contact-name"
+            label="Your Name"
+            type="text"
+            placeholder="Enter your name"
+            value={form.name}
+            onChange={(e) => {
+              setForm({ ...form, name: e.target.value });
+              if (errors.name) setErrors({ ...errors, name: "" });
+            }}
+            error={errors.name}
+          />
 
-          <div>
-            <label htmlFor="contact-message" className="mb-1.5 block text-sm font-semibold text-ink">
-              Message
-            </label>
-            <textarea
-              id="contact-message"
-              rows={4}
-              value={form.message}
-              onChange={(e) => {
-                setForm({ ...form, message: e.target.value });
-                if (errors.message) setErrors({ ...errors, message: "" });
-              }}
-              placeholder="How can we help?"
-              className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
-            />
-            {errors.message && (
-              <p className="mt-1 text-xs text-red-600">{errors.message}</p>
-            )}
-          </div>
+          <FormInput
+            id="contact-email"
+            label="Email Address"
+            type="email"
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={(e) => {
+              setForm({ ...form, email: e.target.value });
+              if (errors.email) setErrors({ ...errors, email: "" });
+            }}
+            error={errors.email}
+          />
 
-          <button
-            type="submit"
-            className="w-full rounded-full bg-brand py-3.5 text-sm font-semibold text-white transition hover:bg-brand-hover"
-          >
+          <FormTextarea
+            id="contact-message"
+            label="Message"
+            rows={4}
+            placeholder="How can we help?"
+            value={form.message}
+            onChange={(e) => {
+              setForm({ ...form, message: e.target.value });
+              if (errors.message) setErrors({ ...errors, message: "" });
+            }}
+            error={errors.message}
+          />
+
+          <Button type="submit" fullWidth size="lg" loading={submitting}>
             Send Message
-          </button>
+          </Button>
         </form>
       </div>
-    </div>
+    </PageContainer>
   );
 }
 

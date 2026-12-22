@@ -2,117 +2,142 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import toast from "react-hot-toast";
+import { useAuth } from "../context/useAuth";
+import { getApiErrorMessage } from "../services/api";
+import AuthLayout from "../components/layout/AuthLayout";
+import { FormInput } from "../components/ui/FormInput";
+import Button from "../components/ui/Button";
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { login, backendAvailable, dbReady } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState("");
   const [formData, setFormData] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (apiError) setApiError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.email.trim() || !formData.password) {
-      toast.error("Please fill all fields.");
+    setApiError("");
+    const nextErrors = {};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      nextErrors.email = "Enter a valid email address.";
+    }
+    if (!formData.password) {
+      nextErrors.password = "Password is required.";
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
-    toast.success("Demo preview: real authentication connects in Phase 4.");
-    navigate("/");
+
+    setSubmitting(true);
+    try {
+      const data = await login(formData);
+      toast.success(`Welcome back, ${data.user.name}!`);
+      navigate(data.user.role === "admin" ? "/admin" : "/account");
+    } catch (err) {
+      const message = getApiErrorMessage(err, "Login failed.");
+      setApiError(message);
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
+  const statusNotice = !backendAvailable
+    ? "Backend API is not running on http://localhost:5000. Start it with `npm run server:dev`."
+    : !dbReady
+      ? "Backend API is running, but MongoDB is not connected. Set MONGODB_URI in server/.env and start MongoDB."
+      : undefined;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-taupe bg-white p-8 shadow-sm">
-        <Link to="/" className="mb-6 flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand font-display text-lg font-bold text-white">
-            K
-          </span>
-          <span className="font-display text-2xl font-bold text-brand">
-            KidsNest
-          </span>
-        </Link>
-
-        <h1 className="text-center text-3xl font-bold text-ink">
-          Welcome Back
-        </h1>
-        <p className="mb-7 mt-2 text-center text-sm text-muted">
-          Sign in to your KidsNest account
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-ink">
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full rounded-xl border border-taupe px-4 py-3 text-sm outline-none focus:border-brand"
-            />
+    <AuthLayout
+      title="Welcome Back"
+      subtitle="Sign in to access your KidsNest account."
+      demoNotice={statusNotice}
+      footer={
+        <div className="space-y-2">
+          <p>
+            Don&apos;t have an account?{" "}
+            <Link to="/signup" className="font-semibold text-[#30205F] hover:underline">
+              Create Account
+            </Link>
+          </p>
+          <p>
+            <Link to="/" className="text-xs text-[#85808F] hover:text-[#30205F]">
+              ← Back to Store
+            </Link>
+          </p>
+        </div>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {apiError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+          >
+            {apiError}
           </div>
+        )}
+        <FormInput
+          id="login-email"
+          label="Email Address"
+          type="email"
+          name="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={formData.email}
+          onChange={handleChange}
+          error={errors.email}
+        />
 
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="login-password" className="text-sm font-semibold text-ink">
-                Password
-              </label>
-              <Link
-                to="/forgot-password"
-                className="text-xs font-semibold text-brand hover:underline"
-              >
-                Forgot password?
-              </Link>
-            </div>
-
-            <div className="relative">
-              <input
-                id="login-password"
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="Enter password"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-taupe px-4 py-3 pr-12 text-sm outline-none focus:border-brand"
-              />
+        <div>
+          <FormInput
+            id="login-password"
+            label="Password"
+            type={showPassword ? "text" : "password"}
+            name="password"
+            autoComplete="current-password"
+            placeholder="Enter password"
+            value={formData.password}
+            onChange={handleChange}
+            error={errors.password}
+            rightElement={
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-brand"
+                className="p-1 text-[#85808F] transition hover:text-[#30205F]"
               >
-                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                {showPassword ? <FiEyeOff size={17} /> : <FiEye size={17} />}
               </button>
-            </div>
+            }
+          />
+          <div className="mt-2 text-right">
+            <Link
+              to="/forgot-password"
+              className="text-xs font-semibold text-[#60458E] hover:text-[#30205F] hover:underline"
+            >
+              Forgot password?
+            </Link>
           </div>
+        </div>
 
-          <button
-            type="submit"
-            className="w-full rounded-full bg-brand py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
-          >
-            Log In
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-muted">
-          Don&apos;t have an account?{" "}
-          <Link to="/signup" className="font-semibold text-brand hover:underline">
-            Sign Up
-          </Link>
-        </p>
-
-        <p className="mt-3 text-center">
-          <Link to="/" className="text-xs text-muted hover:text-brand">
-            ← Back to Store
-          </Link>
-        </p>
-      </div>
-    </div>
+        <Button type="submit" fullWidth size="lg" loading={submitting} className="mt-2">
+          Log In
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }
 

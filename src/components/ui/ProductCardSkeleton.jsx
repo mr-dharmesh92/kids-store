@@ -2,7 +2,7 @@ function ProductCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="overflow-hidden rounded-3xl border border-taupe bg-white p-4 shadow-sm"
+      className="overflow-hidden rounded-2xl border border-taupe bg-white p-4 shadow-sm"
     >
       <div className="skeleton aspect-[4/3] w-full rounded-2xl" />
       <div className="mt-4 space-y-3">

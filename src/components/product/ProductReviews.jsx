@@ -2,7 +2,7 @@ import { FiMessageSquare } from "react-icons/fi";
 
 function ProductReviews() {
   return (
-    <section className="mt-12 rounded-3xl border border-taupe bg-white p-6 shadow-xs sm:p-8">
+    <section className="mt-12 rounded-2xl border border-taupe bg-white p-6 shadow-xs sm:p-8">
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold text-ink">Customer Reviews</h2>

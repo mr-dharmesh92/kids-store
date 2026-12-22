@@ -24,6 +24,11 @@ const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const OrderSuccessPage = lazy(() => import("./pages/OrderSuccessPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const BrandsPage = lazy(() => import("./pages/BrandsPage"));
+const BrandPage = lazy(() => import("./pages/BrandPage"));
+const LookbookPage = lazy(() => import("./pages/LookbookPage"));
+const GuidesPage = lazy(() => import("./pages/GuidesPage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
 
 function App() {
   return (
@@ -37,9 +42,9 @@ function App() {
               duration: 2800,
               style: {
                 borderRadius: "14px",
-                background: "#ffffff",
-                color: "#3A241D",
-                border: "1px solid #E8DDD2",
+                background: "#FFFFFF",
+                color: "#24202D",
+                border: "1px solid #E9E5EF",
                 fontSize: "14px",
                 fontWeight: 500,
               },
@@ -50,7 +55,10 @@ function App() {
             <Route element={<PageWrapper />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/shop" element={<ShopPage />} />
+              <Route path="/brands" element={<BrandsPage />} />
+              <Route path="/brand/:slug" element={<BrandPage />} />
               <Route path="/category/:slug" element={<CategoryPage />} />
+              <Route path="/category/:slug/:sub" element={<CategoryPage />} />
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/wishlist" element={<WishlistPage />} />
@@ -60,6 +68,9 @@ function App() {
               <Route path="/order-success" element={<OrderSuccessPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/lookbook" element={<LookbookPage />} />
+              <Route path="/guides" element={<GuidesPage />} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
 

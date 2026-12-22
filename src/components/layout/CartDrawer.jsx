@@ -1,7 +1,14 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiMinus, FiPlus, FiShoppingBag, FiTrash2, FiTruck, FiX } from "react-icons/fi";
+import {
+  FiMinus,
+  FiPlus,
+  FiShoppingBag,
+  FiTrash2,
+  FiTruck,
+  FiX,
+} from "react-icons/fi";
 import { useCart } from "../../context/useCart";
 import {
   calculateOrderTotals,
@@ -17,13 +24,22 @@ function CartDrawer({ isOpen, onClose }) {
     removeFromCart,
     totalItems,
     totalPrice,
+    appliedCoupon,
+    couponDiscount,
   } = useCart();
 
-  const { subtotal, deliveryFee, total, isFreeDelivery, remainingForFreeDelivery } =
-    calculateOrderTotals(totalPrice);
+  const {
+    subtotal,
+    discount,
+    discountedSubtotal,
+    deliveryFee,
+    total,
+    isFreeDelivery,
+    remainingForFreeDelivery,
+  } = calculateOrderTotals(totalPrice, couponDiscount);
 
   const freeProgress = Math.min(
-    Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100),
+    Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100),
     100
   );
 
@@ -103,7 +119,9 @@ function CartDrawer({ isOpen, onClose }) {
                   <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sand text-brand">
                     <FiShoppingBag size={28} />
                   </div>
-                  <p className="text-lg font-bold text-ink">Your cart is empty</p>
+                  <p className="text-lg font-bold text-ink">
+                    Your cart is empty
+                  </p>
                   <p className="mt-2 text-sm text-muted">
                     Explore soft everyday styles for little ones.
                   </p>
@@ -117,75 +135,82 @@ function CartDrawer({ isOpen, onClose }) {
                 </div>
               ) : (
                 <ul className="space-y-3">
-                  {cartItems.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex gap-3 rounded-2xl border border-taupe bg-white p-3"
-                    >
-                      <Link
-                        to={`/product/${item.id}`}
-                        onClick={onClose}
-                        className="shrink-0"
+                  {cartItems.map((item) => {
+                    const key = item.cartKey || item.id;
+                    const atMax = item.quantity >= item.maxStock;
+                    return (
+                      <li
+                        key={key}
+                        className="flex gap-3 rounded-2xl border border-taupe bg-white p-3"
                       >
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-20 w-20 rounded-xl object-cover"
-                        />
-                      </Link>
+                        <Link
+                          to={`/product/${item.id}`}
+                          onClick={onClose}
+                          className="shrink-0"
+                        >
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-20 w-20 rounded-xl object-cover"
+                          />
+                        </Link>
 
-                      <div className="flex min-w-0 flex-1 flex-col justify-between">
-                        <div>
-                          <Link
-                            to={`/product/${item.id}`}
-                            onClick={onClose}
-                            className="line-clamp-2 text-sm font-bold text-ink hover:text-brand"
-                          >
-                            {item.title}
-                          </Link>
-                          <p className="mt-0.5 text-xs text-muted">{item.age}</p>
-                        </div>
-
-                        <div className="mt-2 flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-brand">
-                            {formatINR(item.price * item.quantity)}
-                          </span>
-
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => decreaseQty(item.id)}
-                              aria-label={`Decrease quantity of ${item.title}`}
-                              className="flex h-7 w-7 items-center justify-center rounded-full bg-sand text-brand hover:bg-taupe"
+                        <div className="flex min-w-0 flex-1 flex-col justify-between">
+                          <div>
+                            <Link
+                              to={`/product/${item.id}`}
+                              onClick={onClose}
+                              className="line-clamp-2 text-sm font-bold text-ink hover:text-brand"
                             >
-                              <FiMinus size={13} />
-                            </button>
-                            <span className="min-w-[1.25rem] text-center text-xs font-bold">
-                              {item.quantity}
+                              {item.title}
+                            </Link>
+                            <p className="mt-0.5 text-xs text-muted">
+                              {item.ageSize} · {item.color}
+                            </p>
+                          </div>
+
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <span className="text-sm font-bold text-brand">
+                              {formatINR(item.price * item.quantity)}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => increaseQty(item.id)}
-                              aria-label={`Increase quantity of ${item.title}`}
-                              className="flex h-7 w-7 items-center justify-center rounded-full bg-sand text-brand hover:bg-taupe"
-                            >
-                              <FiPlus size={13} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => removeFromCart(item.id)}
-                              aria-label={`Remove ${item.title}`}
-                              className="ml-1 flex h-7 w-7 items-center justify-center rounded-full text-red-600 hover:bg-red-50"
-                            >
-                              <FiTrash2 size={14} />
-                            </button>
+
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => decreaseQty(key)}
+                                aria-label={`Decrease quantity of ${item.title}`}
+                                className="flex h-7 w-7 items-center justify-center rounded-full bg-sand text-brand hover:bg-taupe"
+                              >
+                                <FiMinus size={13} />
+                              </button>
+                              <span className="min-w-[1.25rem] text-center text-xs font-bold">
+                                {item.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => increaseQty(key)}
+                                disabled={atMax}
+                                aria-label={`Increase quantity of ${item.title}`}
+                                className="flex h-7 w-7 items-center justify-center rounded-full bg-sand text-brand hover:bg-taupe disabled:opacity-40"
+                              >
+                                <FiPlus size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeFromCart(key)}
+                                aria-label={`Remove ${item.title}`}
+                                className="ml-1 flex h-7 w-7 items-center justify-center rounded-full text-red-600 hover:bg-red-50"
+                              >
+                                <FiTrash2 size={14} />
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -199,6 +224,14 @@ function CartDrawer({ isOpen, onClose }) {
                       {formatINR(subtotal)}
                     </span>
                   </div>
+                  {discount > 0 && appliedCoupon && (
+                    <div className="flex justify-between text-green-700">
+                      <span>Coupon ({appliedCoupon.code})</span>
+                      <span className="font-semibold">
+                        − {formatINR(discount)}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-muted">
                     <span>Delivery</span>
                     <span

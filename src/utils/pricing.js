@@ -9,26 +9,30 @@ export function formatINR(amount) {
   return `₹${numeric.toLocaleString("en-IN")}`;
 }
 
-export function calculateDeliveryFee(subtotal) {
-  if (!subtotal || subtotal <= 0) return 0;
-  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+export function calculateDeliveryFee(amount) {
+  if (!amount || amount <= 0) return 0;
+  return amount >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
 }
 
-export function amountForFreeDelivery(subtotal) {
-  if (subtotal >= FREE_SHIPPING_THRESHOLD) return 0;
-  return FREE_SHIPPING_THRESHOLD - subtotal;
+export function amountForFreeDelivery(amount) {
+  if (amount >= FREE_SHIPPING_THRESHOLD) return 0;
+  return FREE_SHIPPING_THRESHOLD - amount;
 }
 
-export function calculateOrderTotals(subtotal) {
+export function calculateOrderTotals(subtotal, discountAmount = 0) {
   const safeSubtotal = Math.max(Number(subtotal) || 0, 0);
-  const deliveryFee = calculateDeliveryFee(safeSubtotal);
-  const total = safeSubtotal + deliveryFee;
+  const safeDiscount = Math.min(Math.max(Number(discountAmount) || 0, 0), safeSubtotal);
+  const discountedSubtotal = safeSubtotal - safeDiscount;
+  const deliveryFee = calculateDeliveryFee(discountedSubtotal);
+  const total = discountedSubtotal + deliveryFee;
 
   return {
     subtotal: safeSubtotal,
+    discount: safeDiscount,
+    discountedSubtotal,
     deliveryFee,
     total,
-    isFreeDelivery: safeSubtotal > 0 && deliveryFee === 0,
-    remainingForFreeDelivery: amountForFreeDelivery(safeSubtotal),
+    isFreeDelivery: discountedSubtotal > 0 && deliveryFee === 0,
+    remainingForFreeDelivery: amountForFreeDelivery(discountedSubtotal),
   };
 }

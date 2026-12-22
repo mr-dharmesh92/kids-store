@@ -4,7 +4,7 @@ import { FiSmartphone } from "react-icons/fi";
 function AppDownloadSection() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-[2rem] border border-taupe bg-sand p-8 sm:p-10">
+      <div className="overflow-hidden rounded-2xl border border-taupe bg-sand p-8 sm:p-10">
         <div className="flex flex-col items-center justify-between gap-8 md:flex-row">
           <div className="max-w-xl text-center md:text-left">
             <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-light">
@@ -25,7 +25,7 @@ function AppDownloadSection() {
             </Link>
           </div>
 
-          <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-3xl border border-taupe bg-white text-brand shadow-xs">
+          <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-2xl border border-taupe bg-white text-brand shadow-xs">
             <FiSmartphone size={64} aria-hidden="true" />
           </div>
         </div>

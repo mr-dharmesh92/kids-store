@@ -18,7 +18,7 @@ class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-cream px-4">
-          <div className="w-full max-w-md rounded-3xl border border-taupe bg-white p-8 text-center shadow-sm">
+          <div className="w-full max-w-md rounded-2xl border border-taupe bg-white p-8 text-center shadow-sm">
             <h1 className="text-3xl font-bold text-ink">
               Something went wrong
             </h1>

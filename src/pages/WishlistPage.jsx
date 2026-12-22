@@ -1,100 +1,105 @@
 import { Link } from "react-router-dom";
-import { FiTrash2, FiShoppingCart } from "react-icons/fi";
+import { FiTrash2, FiShoppingBag, FiHeart } from "react-icons/fi";
 import toast from "react-hot-toast";
 import { useWishlist } from "../context/useWishlist";
 import { useCart } from "../context/useCart";
 import { formatINR } from "../utils/pricing";
+import PageContainer from "../components/ui/PageContainer";
+import PageHero from "../components/ui/PageHero";
+import EmptyState from "../components/ui/EmptyState";
 
 function WishlistPage() {
   const { wishlistItems, removeFromWishlist } = useWishlist();
   const { addToCart } = useCart();
 
-  if (wishlistItems.length === 0) {
-    return (
-      <div className="mx-auto max-w-7xl px-4 py-16">
-        <div className="rounded-3xl border border-[#E8DDD2] bg-white p-10 text-center shadow-sm">
-          <h1 className="text-3xl font-bold text-[#3A241D]">
-            Wishlist is Empty
-          </h1>
-
-          <p className="mt-4 text-[#7B6B63]">
-            Save your favorite products here.
-          </p>
-
-          <Link
-            to="/shop"
-            className="mt-6 inline-flex rounded-full bg-[#5A322A] px-8 py-3 font-semibold text-white transition hover:bg-[#4A2720]"
-          >
-            Explore Products
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <h1 className="mb-8 text-3xl font-black text-[#3A241D] sm:text-4xl">
-        My Wishlist
-      </h1>
+    <PageContainer>
+      <PageHero
+        eyebrow="Saved Items"
+        title="My Wishlist"
+        description={
+          wishlistItems.length > 0
+            ? `${wishlistItems.length} saved piece${wishlistItems.length === 1 ? "" : "s"} ready to move to your bag.`
+            : "Save your favorite KidsNest styles here while you browse."
+        }
+        breadcrumbs={[{ label: "Home", to: "/" }, { label: "Wishlist" }]}
+      />
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {wishlistItems.map((item) => (
-          <div
-            key={item.id}
-            className="overflow-hidden rounded-3xl border border-[#E8DDD2] bg-white shadow-sm"
-          >
-            <Link to={`/product/${item.id}`}>
-              <img
-                src={item.image}
-                alt={item.title}
-                className="h-60 w-full object-cover"
-              />
-            </Link>
-
-            <div className="p-5">
+      {wishlistItems.length === 0 ? (
+        <EmptyState
+          icon={<FiHeart size={24} />}
+          title="Your wishlist is empty"
+          description="Tap the heart icon on any product to keep track of outfits you love."
+          actionLabel="Explore Products"
+          actionTo="/shop"
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+          {wishlistItems.map((item) => (
+            <article
+              key={item.id}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[#E9E5EF] bg-white transition hover:-translate-y-1 hover:border-[#A58BCB]/60 hover:shadow-[0_14px_34px_rgba(48,32,95,0.08)]"
+            >
               <Link
                 to={`/product/${item.id}`}
-                className="block text-xl font-bold text-[#3A241D] hover:text-[#5A322A]"
+                className="overflow-hidden bg-[#EAE4F5]/35"
               >
-                {item.title}
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105"
+                />
               </Link>
 
-              <p className="mt-2 text-[#7B6B63]">
-                {item.category} · {item.age}
-              </p>
-
-              <p className="mt-3 text-2xl font-bold text-[#5A322A]">
-                {formatINR(item.price)}
-              </p>
-
-              <div className="mt-5 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    addToCart(item);
-                    toast.success("Added to Cart");
-                  }}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#5A322A] py-3 font-semibold text-white transition hover:bg-[#4A2720]"
+              <div className="flex flex-1 flex-col p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#60458E]">
+                  {item.category} · {item.age}
+                </p>
+                <Link
+                  to={`/product/${item.id}`}
+                  className="mt-1.5 line-clamp-1 text-[15px] font-bold text-[#24202D] hover:text-[#30205F]"
                 >
-                  <FiShoppingCart />
-                  Add to Cart
-                </button>
+                  {item.title}
+                </Link>
 
-                <button
-                  type="button"
-                  onClick={() => removeFromWishlist(item.id)}
-                  aria-label={`Remove ${item.title} from wishlist`}
-                  className="rounded-full bg-red-50 p-3 text-red-600 transition hover:bg-red-100"
-                >
-                  <FiTrash2 />
-                </button>
+                <p className="mt-2 text-lg font-bold text-[#30205F]">
+                  {formatINR(item.price)}
+                </p>
+
+                <div className="mt-auto flex gap-2 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const res = addToCart(item);
+                      if (!res?.ok) {
+                        toast.error(res?.message || "Out of stock");
+                        return;
+                      }
+                      toast.success("Added to bag");
+                    }}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#30205F] py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#60458E]"
+                  >
+                    <FiShoppingBag size={14} />
+                    Move to Bag
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => removeFromWishlist(item.id)}
+                    aria-label={`Remove ${item.title} from wishlist`}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100"
+                  >
+                    <FiTrash2 size={15} />
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </PageContainer>
   );
 }
 

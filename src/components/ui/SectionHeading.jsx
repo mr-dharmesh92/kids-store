@@ -2,17 +2,19 @@ function SectionHeading({ eyebrow, title, subtitle, align = "left" }) {
   const alignment = align === "center" ? "mx-auto text-center" : "text-left";
 
   return (
-    <div className={`mb-8 max-w-2xl ${alignment}`}>
+    <div className={`mb-7 max-w-2xl ${alignment}`}>
       {eyebrow && (
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.28em] text-brand-light">
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.26em] text-[#60458E]">
           {eyebrow}
         </p>
       )}
-      <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      <h2 className="font-display text-3xl font-semibold tracking-tight text-[#30205F] sm:text-4xl">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-3 text-base leading-7 text-muted">{subtitle}</p>
+        <p className="mt-2.5 text-sm leading-6 text-[#85808F] sm:text-base sm:leading-7">
+          {subtitle}
+        </p>
       )}
     </div>
   );

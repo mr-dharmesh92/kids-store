@@ -32,13 +32,13 @@ const highlights = [
 function StatsSection() {
   return (
     <section aria-label="Store highlights" className="bg-sand py-14">
-      <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid max-w-[1400px] gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         {highlights.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.label}
-              className="rounded-3xl border border-taupe bg-white p-6 text-center shadow-xs"
+              className="rounded-2xl border border-[#E9E5EF] bg-white p-6 text-center shadow-[0_4px_16px_rgba(48,32,95,0.04)]"
             >
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sand text-brand">
                 <Icon size={22} aria-hidden="true" />
