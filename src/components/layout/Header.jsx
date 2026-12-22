@@ -4,8 +4,8 @@ import {
   FiHeart,
   FiShoppingCart,
 } from "react-icons/fi";
-import { useCart } from "../../context/CartContext";
-import { useWishlist } from "../../context/WishlistContext";
+import { useCart } from "../../context/useCart";
+import { useWishlist } from "../../context/useWishlist";
 
 function Header({ onMenuToggle }) {
   const { totalItems } = useCart();

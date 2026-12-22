@@ -3,51 +3,73 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   products,
   categories,
+  comingSoonCategories,
+  genders,
   ages,
   brands,
 } from "../data/products";
+import { formatINR } from "../utils/pricing";
 import ProductCard from "../components/ui/ProductCard";
 
 function ShopPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedGender, setSelectedGender] = useState("All");
   const [selectedAge, setSelectedAge] = useState("All");
   const [selectedBrand, setSelectedBrand] = useState("All");
-  const [priceCap, setPriceCap] = useState(3000);
+  const [priceCap, setPriceCap] = useState(1500);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("default");
   const [currentPage, setCurrentPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const PRODUCTS_PER_PAGE = 6;
 
+  const isComingSoonCategory = comingSoonCategories.includes(selectedCategory);
+
+  const handleFilterChange = (setter) => (value) => {
+    setter(value);
+    setCurrentPage(1);
+  };
+
+  const resetFilters = () => {
+    setSelectedCategory("All");
+    setSelectedGender("All");
+    setSelectedAge("All");
+    setSelectedBrand("All");
+    setPriceCap(1500);
+    setSearchTerm("");
+    setSortBy("default");
+    setCurrentPage(1);
+  };
+
   const filteredProducts = useMemo(() => {
-    let filtered = products.filter((product) => {
+    const query = searchTerm.trim().toLowerCase();
+
+    const filtered = products.filter((product) => {
       const matchesCategory =
-        selectedCategory === "All" ||
-        product.category === selectedCategory;
+        selectedCategory === "All" || product.category === selectedCategory;
+
+      const matchesGender =
+        selectedGender === "All" ||
+        product.gender.toLowerCase() === selectedGender.toLowerCase();
 
       const matchesAge =
-        selectedAge === "All" ||
-        product.age === selectedAge;
+        selectedAge === "All" || product.age === selectedAge;
 
       const matchesBrand =
-        selectedBrand === "All" ||
-        product.brand === selectedBrand;
+        selectedBrand === "All" || product.brand === selectedBrand;
 
       const matchesPrice = product.price <= priceCap;
 
       const matchesSearch =
-        product.title
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        product.brand
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        product.category
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase());
+        !query ||
+        product.title.toLowerCase().includes(query) ||
+        product.brand.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query) ||
+        product.age.toLowerCase().includes(query);
 
       return (
         matchesCategory &&
+        matchesGender &&
         matchesAge &&
         matchesBrand &&
         matchesPrice &&
@@ -57,21 +79,17 @@ function ShopPage() {
 
     switch (sortBy) {
       case "low":
-        filtered.sort((a, b) => a.price - b.price);
-        break;
+        return [...filtered].sort((a, b) => a.price - b.price);
       case "high":
-        filtered.sort((a, b) => b.price - a.price);
-        break;
-      case "rating":
-        filtered.sort((a, b) => b.rating - a.rating);
-        break;
+        return [...filtered].sort((a, b) => b.price - a.price);
+      case "name":
+        return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
       default:
-        break;
+        return filtered;
     }
-
-    return filtered;
   }, [
     selectedCategory,
+    selectedGender,
     selectedAge,
     selectedBrand,
     priceCap,
@@ -80,35 +98,160 @@ function ShopPage() {
   ]);
 
   useEffect(() => {
-    if (filtersOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-
+    document.body.style.overflow = filtersOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [filtersOpen]);
 
-  const totalPages = Math.ceil(
-    filteredProducts.length / PRODUCTS_PER_PAGE
-  );
+  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
+  const safePage = totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
 
   const currentProducts = filteredProducts.slice(
-    (currentPage - 1) * PRODUCTS_PER_PAGE,
-    currentPage * PRODUCTS_PER_PAGE
+    (safePage - 1) * PRODUCTS_PER_PAGE,
+    safePage * PRODUCTS_PER_PAGE
+  );
+
+  const filterControls = (
+    <div className="space-y-6">
+      <div>
+        <label htmlFor="shop-search" className="mb-2 block text-sm font-semibold text-[#3A241D]">
+          Search
+        </label>
+        <input
+          id="shop-search"
+          type="text"
+          placeholder="Search products..."
+          value={searchTerm}
+          onChange={(e) => handleFilterChange(setSearchTerm)(e.target.value)}
+          className="w-full rounded-xl border border-[#E8DDD2] px-4 py-3 outline-none focus:border-[#5A322A]"
+        />
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-bold text-[#3A241D]">Category</h2>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((category) => {
+            const isSoon = comingSoonCategories.includes(category);
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => handleFilterChange(setSelectedCategory)(category)}
+                className={`rounded-full px-3 py-2 text-sm transition ${
+                  selectedCategory === category
+                    ? "bg-[#5A322A] text-white"
+                    : "bg-[#F5EEE8] text-[#3A241D] hover:bg-[#E8DDD2]"
+                }`}
+              >
+                {category}
+                {isSoon ? " (Soon)" : ""}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-bold text-[#3A241D]">For</h2>
+        <div className="flex flex-wrap gap-2">
+          {genders.map((gender) => (
+            <button
+              key={gender}
+              type="button"
+              onClick={() => handleFilterChange(setSelectedGender)(gender)}
+              className={`rounded-full px-3 py-2 text-sm transition ${
+                selectedGender === gender
+                  ? "bg-[#5A322A] text-white"
+                  : "bg-[#F5EEE8] text-[#3A241D] hover:bg-[#E8DDD2]"
+              }`}
+            >
+              {gender}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-bold text-[#3A241D]">Age</h2>
+        <div className="flex flex-wrap gap-2">
+          {ages.map((age) => (
+            <button
+              key={age}
+              type="button"
+              onClick={() => handleFilterChange(setSelectedAge)(age)}
+              className={`rounded-full px-3 py-2 text-sm transition ${
+                selectedAge === age
+                  ? "bg-[#5A322A] text-white"
+                  : "bg-[#F5EEE8] text-[#3A241D] hover:bg-[#E8DDD2]"
+              }`}
+            >
+              {age}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-bold text-[#3A241D]">Brand</h2>
+        <div className="flex flex-wrap gap-2">
+          {brands.map((brand) => (
+            <button
+              key={brand}
+              type="button"
+              onClick={() => handleFilterChange(setSelectedBrand)(brand)}
+              className={`rounded-full px-3 py-2 text-sm transition ${
+                selectedBrand === brand
+                  ? "bg-[#5A322A] text-white"
+                  : "bg-[#F5EEE8] text-[#3A241D] hover:bg-[#E8DDD2]"
+              }`}
+            >
+              {brand}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="price-range" className="mb-3 block font-bold text-[#3A241D]">
+          Maximum Price
+        </label>
+        <input
+          id="price-range"
+          type="range"
+          min="200"
+          max="1500"
+          step="50"
+          value={priceCap}
+          onChange={(e) => handleFilterChange(setPriceCap)(Number(e.target.value))}
+          className="w-full accent-[#5A322A]"
+        />
+        <p className="mt-2 font-semibold text-[#5A322A]">
+          Up to {formatINR(priceCap)}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={resetFilters}
+        className="w-full rounded-full border border-[#5A322A] px-4 py-2.5 text-sm font-semibold text-[#5A322A] transition hover:bg-[#F5EEE8]"
+      >
+        Reset Filters
+      </button>
+    </div>
   );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="text-4xl font-black text-slate-900">
+          <h1 className="text-3xl font-black text-[#3A241D] sm:text-4xl">
             Shop Products
           </h1>
-          <p className="text-slate-500">
-            {filteredProducts.length} Products Found
+          <p className="text-[#7B6B63]">
+            {isComingSoonCategory
+              ? `${selectedCategory} — Coming Soon`
+              : `${filteredProducts.length} Products Found`}
           </p>
         </div>
 
@@ -116,98 +259,28 @@ function ShopPage() {
           <button
             type="button"
             onClick={() => setFiltersOpen(true)}
-            className="rounded-full border border-pink-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-pink-300 lg:hidden"
+            className="rounded-full border border-[#E8DDD2] bg-white px-5 py-3 text-sm font-semibold text-[#3A241D] transition hover:border-[#5A322A] lg:hidden"
           >
             Filters
           </button>
 
           <select
+            aria-label="Sort products"
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="rounded-xl border border-pink-200 bg-white px-4 py-3"
+            onChange={(e) => handleFilterChange(setSortBy)(e.target.value)}
+            className="rounded-xl border border-[#E8DDD2] bg-white px-4 py-3 text-[#3A241D] outline-none focus:border-[#5A322A]"
           >
             <option value="default">Sort By</option>
             <option value="low">Price Low → High</option>
             <option value="high">Price High → Low</option>
-            <option value="rating">Highest Rated</option>
+            <option value="name">Name A → Z</option>
           </select>
         </div>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-        <aside className="hidden rounded-3xl border border-pink-100 bg-white p-5 shadow-sm lg:block">
-          <input
-            type="text"
-            placeholder="🔍 Search Products..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="mb-6 w-full rounded-xl border border-pink-200 px-4 py-3 outline-none"
-          />
-
-          <h2 className="mb-3 font-bold">Category</h2>
-          <div className="mb-6 flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`rounded-full px-3 py-2 text-sm transition ${
-                  selectedCategory === category
-                    ? "bg-pink-600 text-white"
-                    : "bg-slate-100 hover:bg-pink-100"
-                }`}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          <h2 className="mb-3 font-bold">Age</h2>
-          <div className="mb-6 flex flex-wrap gap-2">
-            {ages.map((age) => (
-              <button
-                key={age}
-                onClick={() => setSelectedAge(age)}
-                className={`rounded-full px-3 py-2 text-sm transition ${
-                  selectedAge === age
-                    ? "bg-fuchsia-600 text-white"
-                    : "bg-slate-100 hover:bg-fuchsia-100"
-                }`}
-              >
-                {age}
-              </button>
-            ))}
-          </div>
-
-          <h2 className="mb-3 font-bold">Brand</h2>
-          <div className="mb-6 flex flex-wrap gap-2">
-            {brands.map((brand) => (
-              <button
-                key={brand}
-                onClick={() => setSelectedBrand(brand)}
-                className={`rounded-full px-3 py-2 text-sm transition ${
-                  selectedBrand === brand
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 hover:bg-blue-100"
-                }`}
-              >
-                {brand}
-              </button>
-            ))}
-          </div>
-
-          <h2 className="mb-3 font-bold">Maximum Price</h2>
-          <input
-            type="range"
-            min="100"
-            max="3000"
-            step="100"
-            value={priceCap}
-            onChange={(e) => setPriceCap(Number(e.target.value))}
-            className="w-full accent-pink-600"
-          />
-          <p className="mt-2 font-semibold">
-            Up to ₹{priceCap.toLocaleString("en-IN")}
-          </p>
+        <aside className="hidden h-fit rounded-3xl border border-[#E8DDD2] bg-white p-5 shadow-sm lg:block">
+          {filterControls}
         </aside>
 
         <div>
@@ -217,9 +290,24 @@ function ShopPage() {
                 <ProductCard key={product.id} product={product} />
               ))
             ) : (
-              <div className="col-span-full rounded-3xl border border-pink-100 bg-white p-10 text-center shadow-sm">
-                <h2 className="text-2xl font-bold">😔 No Products Found</h2>
-                <p className="mt-3 text-slate-500">Try changing your filters.</p>
+              <div className="col-span-full rounded-3xl border border-[#E8DDD2] bg-white p-10 text-center shadow-sm">
+                <h2 className="text-2xl font-bold text-[#3A241D]">
+                  {isComingSoonCategory
+                    ? `${selectedCategory} — Coming Soon`
+                    : "No Products Found"}
+                </h2>
+                <p className="mt-3 text-[#7B6B63]">
+                  {isComingSoonCategory
+                    ? `Our ${selectedCategory} collection is being curated. Browse our clothing, winter wear, footwear, and accessories in the meantime.`
+                    : "Try changing or resetting your filters."}
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-6 rounded-full bg-[#5A322A] px-6 py-3 font-semibold text-white transition hover:bg-[#4A2720]"
+                >
+                  View All Products
+                </button>
               </div>
             )}
           </div>
@@ -227,29 +315,34 @@ function ShopPage() {
           {totalPages > 1 && (
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <button
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((prev) => prev - 1)}
-                className="rounded-xl border border-pink-200 px-4 py-2 disabled:opacity-50"
+                type="button"
+                disabled={safePage === 1}
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                className="rounded-xl border border-[#E8DDD2] bg-white px-4 py-2 text-[#3A241D] disabled:opacity-50"
               >
                 Previous
               </button>
               {[...Array(totalPages)].map((_, index) => (
                 <button
                   key={index}
+                  type="button"
                   onClick={() => setCurrentPage(index + 1)}
                   className={`rounded-xl px-4 py-2 ${
-                    currentPage === index + 1
-                      ? "bg-pink-600 text-white"
-                      : "border border-pink-200"
+                    safePage === index + 1
+                      ? "bg-[#5A322A] text-white"
+                      : "border border-[#E8DDD2] bg-white text-[#3A241D]"
                   }`}
                 >
                   {index + 1}
                 </button>
               ))}
               <button
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((prev) => prev + 1)}
-                className="rounded-xl border border-pink-200 px-4 py-2 disabled:opacity-50"
+                type="button"
+                disabled={safePage === totalPages}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
+                className="rounded-xl border border-[#E8DDD2] bg-white px-4 py-2 text-[#3A241D] disabled:opacity-50"
               >
                 Next
               </button>
@@ -262,7 +355,7 @@ function ShopPage() {
         {filtersOpen && (
           <>
             <motion.div
-              className="fixed inset-0 z-40 bg-black/40"
+              className="fixed inset-0 z-[9500] bg-black/40 lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -273,112 +366,31 @@ function ShopPage() {
               animate={{ x: 0 }}
               exit={{ x: -320 }}
               transition={{ type: "spring", stiffness: 260, damping: 28 }}
-              className="fixed left-0 top-0 z-50 h-full w-72 overflow-y-auto border-r border-slate-200 bg-white p-6 shadow-2xl"
+              className="fixed left-0 top-0 z-[9600] h-full w-72 overflow-y-auto border-r border-[#E8DDD2] bg-white p-6 shadow-2xl lg:hidden"
             >
               <div className="mb-6 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.35em] text-pink-500">Filters</p>
-                  <p className="text-sm text-slate-500">Refine your search</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[#8B6B5A]">
+                    Filters
+                  </p>
+                  <p className="text-sm text-[#7B6B63]">Refine your search</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setFiltersOpen(false)}
-                  className="rounded-2xl bg-slate-100 p-2"
+                  aria-label="Close filters"
+                  className="rounded-2xl bg-[#F5EEE8] p-2 text-[#5A322A]"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="space-y-6">
-                <div>
-                  <label className="mb-3 block text-sm font-semibold">Search</label>
-                  <input
-                    type="text"
-                    placeholder="Search products..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full rounded-xl border border-pink-200 px-4 py-3 outline-none"
-                  />
-                </div>
-
-                <div>
-                  <h2 className="mb-3 font-bold">Category</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {categories.map((category) => (
-                      <button
-                        key={category}
-                        onClick={() => setSelectedCategory(category)}
-                        className={`rounded-full px-3 py-2 text-sm transition ${
-                          selectedCategory === category
-                            ? "bg-pink-600 text-white"
-                            : "bg-slate-100 hover:bg-pink-100"
-                        }`}
-                      >
-                        {category}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="mb-3 font-bold">Age</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {ages.map((age) => (
-                      <button
-                        key={age}
-                        onClick={() => setSelectedAge(age)}
-                        className={`rounded-full px-3 py-2 text-sm transition ${
-                          selectedAge === age
-                            ? "bg-fuchsia-600 text-white"
-                            : "bg-slate-100 hover:bg-fuchsia-100"
-                        }`}
-                      >
-                        {age}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="mb-3 font-bold">Brand</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {brands.map((brand) => (
-                      <button
-                        key={brand}
-                        onClick={() => setSelectedBrand(brand)}
-                        className={`rounded-full px-3 py-2 text-sm transition ${
-                          selectedBrand === brand
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 hover:bg-blue-100"
-                        }`}
-                      >
-                        {brand}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="mb-3 font-bold">Maximum Price</h2>
-                  <input
-                    type="range"
-                    min="100"
-                    max="3000"
-                    step="100"
-                    value={priceCap}
-                    onChange={(e) => setPriceCap(Number(e.target.value))}
-                    className="w-full accent-pink-600"
-                  />
-                  <p className="mt-2 font-semibold">
-                    Up to ₹{priceCap.toLocaleString("en-IN")}
-                  </p>
-                </div>
-              </div>
+              {filterControls}
 
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
-                className="mt-6 w-full rounded-full bg-[#5A322A] px-6 py-3 text-white transition hover:bg-[#6B3E33]"
+                className="mt-6 w-full rounded-full bg-[#5A322A] px-6 py-3 font-semibold text-white transition hover:bg-[#4A2720]"
               >
                 Apply Filters
               </button>

@@ -3,16 +3,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   FiHome,
   FiShoppingBag,
-  FiHeart,
-  FiShoppingCart,
   FiUser,
   FiPackage,
   FiChevronRight,
   FiPhone,
   FiX,
 } from "react-icons/fi";
-import { useCart } from "../../context/CartContext";
-import { useWishlist } from "../../context/WishlistContext";
+import { useCart } from "../../context/useCart";
+import { useWishlist } from "../../context/useWishlist";
 
 const navLinks = [
   { name: "Home", to: "/", icon: FiHome },
@@ -27,8 +25,11 @@ const categoryLinks = [
   { name: "Boys", to: "/category/boys" },
   { name: "Girls", to: "/category/girls" },
   { name: "Baby", to: "/category/baby" },
-  { name: "Toys", to: "/category/toys" },
-  { name: "Baby Care", to: "/category/baby-care" },
+  { name: "Footwear", to: "/category/footwear" },
+  { name: "Accessories", to: "/category/accessories" },
+  { name: "Toys (Coming Soon)", to: "/category/toys" },
+  { name: "Baby Care (Coming Soon)", to: "/category/baby-care" },
+  { name: "Feeding (Coming Soon)", to: "/category/feeding" },
 ];
 
 function Sidebar({ isOpen, onClose }) {
@@ -132,7 +133,7 @@ function Sidebar({ isOpen, onClose }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+              className="fixed inset-0 z-[9100] bg-black/40 lg:hidden"
               onClick={onClose}
             />
 
@@ -141,7 +142,7 @@ function Sidebar({ isOpen, onClose }) {
               animate={{ x: 0 }}
               exit={{ x: -320 }}
               transition={{ type: "spring", stiffness: 260, damping: 28 }}
-              className="fixed left-0 top-0 z-40 flex h-screen w-72 flex-col overflow-y-auto border-r border-slate-200 bg-white px-6 py-8 shadow-2xl lg:hidden"
+              className="fixed left-0 top-0 z-[9200] flex h-screen w-72 flex-col overflow-y-auto border-r border-slate-200 bg-white px-6 py-8 shadow-2xl lg:hidden"
             >
               <div className="flex items-center justify-between">
                 <Link

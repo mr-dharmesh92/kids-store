@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { heroSlides } from "../../data/heroSlides";
+import { DELIVERY_LABEL } from "../../utils/pricing";
 
 function HeroSection() {
   const [current, setCurrent] = useState(0);
@@ -95,7 +96,7 @@ function HeroSection() {
               </div>
 
               <div className="absolute left-6 top-6 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#5A322A] shadow-xl">
-                🚚 Free Shipping
+                🚚 {DELIVERY_LABEL}
               </div>
               <div className="absolute -left-5 bottom-20 rounded-3xl bg-white px-5 py-5 shadow-2xl">
                 <p className="text-3xl font-black text-[#5A322A]">

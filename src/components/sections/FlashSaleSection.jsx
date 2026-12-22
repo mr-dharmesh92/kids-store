@@ -1,6 +1,30 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+function computeTimeLeft(targetDate) {
+  const difference = targetDate - new Date();
+
+  if (difference <= 0) {
+    return {
+      hours: "00",
+      minutes: "00",
+      seconds: "00",
+    };
+  }
+
+  return {
+    hours: String(Math.floor((difference / (1000 * 60 * 60)) % 24)).padStart(
+      2,
+      "0"
+    ),
+    minutes: String(Math.floor((difference / (1000 * 60)) % 60)).padStart(
+      2,
+      "0"
+    ),
+    seconds: String(Math.floor((difference / 1000) % 60)).padStart(2, "0"),
+  };
+}
+
 function FlashSaleSection() {
   const [targetDate] = useState(() => {
     const date = new Date();
@@ -8,37 +32,11 @@ function FlashSaleSection() {
     return date;
   });
 
-  const getTimeLeft = () => {
-    const difference = targetDate - new Date();
-
-    if (difference <= 0) {
-      return {
-        hours: "00",
-        minutes: "00",
-        seconds: "00",
-      };
-    }
-
-    return {
-      hours: String(
-        Math.floor((difference / (1000 * 60 * 60)) % 24)
-      ).padStart(2, "0"),
-
-      minutes: String(
-        Math.floor((difference / (1000 * 60)) % 60)
-      ).padStart(2, "0"),
-
-      seconds: String(
-        Math.floor((difference / 1000) % 60)
-      ).padStart(2, "0"),
-    };
-  };
-
-  const [timeLeft, setTimeLeft] = useState(getTimeLeft());
+  const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(targetDate));
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft(getTimeLeft());
+      setTimeLeft(computeTimeLeft(targetDate));
     }, 1000);
 
     return () => clearInterval(timer);

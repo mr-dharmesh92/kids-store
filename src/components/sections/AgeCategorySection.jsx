@@ -5,7 +5,7 @@ import { Autoplay, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 
-import categories from "../../data/categories";
+import { categoryHighlights } from "../../data/products";
 import CategoryCard from "../ui/CategoryCard";
 
 function AgeCategorySection() {
@@ -64,7 +64,7 @@ function AgeCategorySection() {
             },
           }}
         >
-          {categories.map((product) => (
+          {categoryHighlights.map((product) => (
             <SwiperSlide key={product.id}>
               <CategoryCard product={product} />
             </SwiperSlide>

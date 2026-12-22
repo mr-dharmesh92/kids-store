@@ -4,12 +4,13 @@ import {
   FiRefreshCw,
   FiHeadphones,
 } from "react-icons/fi";
+import { DELIVERY_SUMMARY } from "../../utils/pricing";
 
 const features = [
   {
     icon: <FiTruck size={40} />,
-    title: "Free Shipping",
-    description: "Free delivery on orders above ₹999.",
+    title: "Fast Delivery",
+    description: DELIVERY_SUMMARY,
   },
   {
     icon: <FiShield size={40} />,
