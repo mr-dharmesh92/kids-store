@@ -8,9 +8,11 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || "",
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   cookieSecret: process.env.COOKIE_SECRET || "",
+  cookieSameSite: (process.env.COOKIE_SAME_SITE || "lax").toLowerCase(),
+  vercelUrl: process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
   clientUrls: (process.env.CLIENT_URL || "http://localhost:5173")
     .split(",")
-    .map((u) => u.trim())
+    .map((u) => u.trim().replace(/\/+$/, ""))
     .filter(Boolean),
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || "",

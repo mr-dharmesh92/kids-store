@@ -45,21 +45,26 @@ function requireDbConnected(_req, res, next) {
   if (!getDbStatus().ready) {
     return res.status(503).json({
       error:
-        "Database is not connected. Set MONGODB_URI in server/.env and start MongoDB (or use MongoDB Atlas).",
+        "Database is not connected. Set MONGODB_URI in server/.env (local) or Vercel Environment Variables (production).",
     });
   }
   return next();
 }
 
-// Auth
-router.post("/auth/register", authLimiter, requireDbConnected, validateBody(v.registerSchema), authCtrl.register);
-router.post("/auth/login", authLimiter, requireDbConnected, validateBody(v.loginSchema), authCtrl.login);
+// Logout stays available even if DB is temporarily offline (clears cookie)
 router.post("/auth/logout", authCtrl.logout);
+
+// All remaining routes require an active MongoDB connection
+router.use(requireDbConnected);
+
+// Auth
+router.post("/auth/register", authLimiter, validateBody(v.registerSchema), authCtrl.register);
+router.post("/auth/login", authLimiter, validateBody(v.loginSchema), authCtrl.login);
 router.get("/auth/me", requireAuth, authCtrl.getMe);
-router.patch("/auth/profile", requireAuth, requireDbConnected, validateBody(v.updateProfileSchema), authCtrl.updateProfile);
-router.post("/auth/change-password", requireAuth, requireDbConnected, validateBody(v.changePasswordSchema), authCtrl.changePassword);
-router.post("/auth/forgot-password", authLimiter, requireDbConnected, validateBody(v.forgotPasswordSchema), authCtrl.forgotPassword);
-router.post("/auth/reset-password", authLimiter, requireDbConnected, validateBody(v.resetPasswordSchema), authCtrl.resetPassword);
+router.patch("/auth/profile", requireAuth, validateBody(v.updateProfileSchema), authCtrl.updateProfile);
+router.post("/auth/change-password", requireAuth, validateBody(v.changePasswordSchema), authCtrl.changePassword);
+router.post("/auth/forgot-password", authLimiter, validateBody(v.forgotPasswordSchema), authCtrl.forgotPassword);
+router.post("/auth/reset-password", authLimiter, validateBody(v.resetPasswordSchema), authCtrl.resetPassword);
 
 // Public Catalog
 router.get("/products", catalogCtrl.listProducts);

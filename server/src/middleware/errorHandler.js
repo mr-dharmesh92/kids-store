@@ -28,7 +28,7 @@ export function errorHandler(err, _req, res, _next) {
   }
 
   if (err?.code === "LIMIT_FILE_SIZE") {
-    return res.status(400).json({ error: "Image must be 5 MB or smaller." });
+    return res.status(400).json({ error: "Image must be 4 MB or smaller." });
   }
 
   const status = err?.status || err?.statusCode || 500;

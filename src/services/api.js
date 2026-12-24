@@ -12,6 +12,8 @@ export const api = axios.create({
   },
 });
 
+const IS_DEV = Boolean(import.meta.env.DEV);
+
 export function getApiErrorMessage(err, fallback = "Request failed.") {
   const status = err?.response?.status;
   const serverMsg = err?.response?.data?.error;
@@ -28,21 +30,22 @@ export function getApiErrorMessage(err, fallback = "Request failed.") {
     case 403:
       return serverMsg || "You do not have permission to perform this action.";
     case 404:
-      return (
-        "API endpoint not found (404). Make sure the KidsNest backend server is running " +
-        "on http://localhost:5000 (npm run server:dev) and VITE_API_URL points to /api/v1."
-      );
+      return IS_DEV
+        ? "API endpoint not found (404). Make sure the KidsNest backend server is running on http://localhost:5000 (npm run server:dev) and VITE_API_URL points to /api/v1."
+        : "API endpoint not found (404). Please verify the backend API deployment and VITE_API_URL configuration.";
     case 502:
     case 503:
       return (
         serverMsg ||
-        "Backend service or MongoDB database is currently unavailable. Check server/.env and MongoDB."
+        "Backend service or MongoDB database is currently unavailable. Please try again shortly."
       );
     case 500:
-      return "Internal server error (500). Please check the backend logs.";
+      return "Internal server error (500). Please check the server logs.";
     default:
       if (err?.code === "ERR_NETWORK" || !err?.response) {
-        return "Cannot reach the backend API. Start the server with `npm run server:dev`.";
+        return IS_DEV
+          ? "Cannot reach the backend API. Start the server with `npm run server:dev`."
+          : "Cannot reach the backend API. Please check your connection and try again.";
       }
       return serverMsg || err?.message || fallback;
   }

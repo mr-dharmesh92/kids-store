@@ -4,11 +4,18 @@ import { User } from "../models/User.js";
 
 export const AUTH_COOKIE_NAME = "kidsnest_token";
 
+const VALID_SAME_SITE = new Set(["lax", "strict", "none"]);
+
 export function getAuthCookieOptions() {
+  const configured = VALID_SAME_SITE.has(env.cookieSameSite)
+    ? env.cookieSameSite
+    : "lax";
+  const sameSite = configured === "none" && !env.isProd ? "lax" : configured;
+
   return {
     httpOnly: true,
     secure: env.isProd,
-    sameSite: env.isProd ? "none" : "lax",
+    sameSite,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   };

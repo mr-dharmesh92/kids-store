@@ -7,7 +7,7 @@ const ALLOWED_MIME = new Set([
   "image/avif",
 ]);
 
-const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_SIZE_BYTES = 4 * 1024 * 1024; // 4 MB (fits Vercel 4.5 MB serverless body limit)
 
 export const imageUpload = multer({
   storage: multer.memoryStorage(),

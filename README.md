@@ -17,7 +17,7 @@ KidsNest is a full-stack e-commerce web application built with **React 19 + Vite
 | **Images** | Cloudinary (server-side uploads, WebP transform) |
 | **Payments** | Razorpay (**test mode first**) + Cash on Delivery (COD) with server-side HMAC-SHA256 verification & webhook idempotency |
 | **Email** | Configurable SMTP via Nodemailer (never fakes delivery on failure) |
-| **Hosting** | Vercel (Frontend, `vercel.json`) + Render (Backend, `render.yaml`) + MongoDB Atlas |
+| **Hosting** | **Vercel** (Primary — single full-stack project via `vercel.json` + `api/index.js`) + MongoDB Atlas · Optional Render backend backup (`render.yaml`) |
 
 ---
 
@@ -26,8 +26,10 @@ KidsNest is a full-stack e-commerce web application built with **React 19 + Vite
 ```text
 kids-store/
 ├── .env.example              # Frontend env placeholders
-├── vercel.json               # SPA routing fallback for Vercel
-├── render.yaml               # Backend service blueprint for Render
+├── vercel.json               # Full-stack Vercel config (Vite dist + /api serverless rewrite)
+├── render.yaml               # Optional backup backend blueprint for Render
+├── api/
+│   └── index.js              # Vercel serverless wrapper around server/src/app.js (cached MongoDB)
 ├── public/images/            # Compressed WebP storefront assets
 ├── src/
 │   ├── config/store.js       # Unified store contact info
@@ -126,15 +128,32 @@ Health check: `http://localhost:5000/api/v1/health`
 - **Coupons:** `POST /coupons/validate`
 - **Orders:** `POST /orders`, `GET /orders`, `GET /orders/:id`, `POST /orders/:id/cancel` *(atomic stock decrement/restore + `StockMovement` ledger)*
 - **Razorpay:** `POST /payments/razorpay/create-order`, `POST /payments/razorpay/verify`, `POST /payments/razorpay/webhook` *(HMAC-SHA256 verified + duplicate event ID protection)*
-- **Uploads (Admin):** `POST /uploads/image`, `DELETE /uploads/image` *(Cloudinary, 5 MB max, JPEG/PNG/WebP/AVIF)*
+- **Uploads (Admin):** `POST /uploads/image`, `DELETE /uploads/image` *(Cloudinary, 4 MB max to fit Vercel's 4.5 MB serverless body limit, JPEG/PNG/WebP/AVIF)*
 - **Admin (`/admin/*`):** `dashboard`, `products`, `stock/adjust`, `stock/history`, `brands`, `categories`, `orders`, `customers`, `coupons`, `reviews`
 
 ---
 
-## Cloud Deployment Checklist
+## Cloud Deployment Checklist (Vercel Full-Stack — Primary)
 
-1. **MongoDB Atlas:** Create separate `kidsnest_dev` and `kidsnest_prod` databases, restricted DB user, and safe IP allowlist.
-2. **Backend (Render):** Connect repo using `render.yaml` (`rootDir: server`). Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `COOKIE_SECRET`, `CLIENT_URL=https://<your-vercel-domain>`, Cloudinary, Razorpay **test** keys, and SMTP secrets. Health check path: `/api/v1/health`.
-3. **Frontend (Vercel):** Set `VITE_API_URL=https://<your-render-api>/api/v1`. `vercel.json` handles React Router SPA rewrites.
-4. **Razorpay Live Mode:** Keep `rzp_test_` keys until end-to-end sandbox checkout, signature verification, and webhook delivery are verified.
-5. **Security:** Never expose secrets in `VITE_*` variables or commit `.env` files.
+This repository deploys **both** the React + Vite frontend (`dist/`) and the Express 5 API (`api/index.js` → `server/src/app.js`) as a **single Vercel project** on the same domain, enabling first-party `HttpOnly; SameSite=Lax; Secure` authentication cookies.
+
+1. **MongoDB Atlas:** Create separate `kidsnest_dev` and `kidsnest_prod` databases with a restricted DB user. Allow Atlas network access for Vercel's dynamic egress (or configure Atlas Private Endpoint / IP access list).
+2. **Import Repo on Vercel:** Connect `mr-dharmesh92/kids-store` using the repository root (`.`). `vercel.json` automatically configures:
+   - `installCommand`: `npm install && npm install --prefix server`
+   - `buildCommand`: `npm run build`
+   - `outputDirectory`: `dist`
+   - Rewrites: `/api/(.*)` → `/api/index.js`, `/(.*)` → `/index.html`
+3. **Set Vercel Environment Variables (Project Settings → Environment Variables — placeholders only, never commit real secrets):**
+   - **Frontend (optional, defaults to `/api/v1`):** `VITE_API_URL=/api/v1`, `VITE_APP_NAME=KidsNest`
+   - **Required Backend:** `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `COOKIE_SECRET`, `COOKIE_SAME_SITE=lax`, `CLIENT_URL=https://<your-vercel-domain>`
+   - **Optional Integrations:** `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RAZORPAY_KEY_ID` (use `rzp_test_` first), `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `STORE_LEGAL_NAME`, `STORE_GSTIN`, `STORE_STATE`
+4. **Seed Database (Run Once Locally, NOT During Vercel Build):** Point `server/.env` to your target database and run `npm run server:seed` (for production seed, set `ALLOW_PROD_SEED=true` intentionally).
+5. **Verify After Deploying:**
+   - `GET https://<your-vercel-domain>/api/v1/health` → expect `ok: true` and `db.ready: true`.
+   - Test signup, login, page refresh (`/auth/me` cookie persistence), logout, contact form, newsletter, and admin dashboard.
+6. **Razorpay Live Mode:** Keep `rzp_test_` keys until end-to-end sandbox checkout, signature verification, and webhook delivery are verified.
+7. **Serverless Notes:**
+   - Image uploads are capped at **4 MB** (`server/src/middleware/upload.js`) to stay within Vercel's 4.5 MB serverless body limit.
+   - `express-rate-limit` uses in-memory storage per warm instance; limits reset on cold starts.
+8. **Optional Backup (Render):** `render.yaml` is retained if you ever prefer hosting `server/` separately on Render (`rootDir: server`, health check `/api/v1/health`, `COOKIE_SAME_SITE=none`, and `VITE_API_URL=https://<render-api>/api/v1`).
+9. **Security:** Never expose secrets in `VITE_*` variables or commit `.env` files.

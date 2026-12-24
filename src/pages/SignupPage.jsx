@@ -69,9 +69,13 @@ function SignupPage() {
       subtitle="Join KidsNest to save favorites and track future orders."
       demoNotice={
         !backendAvailable
-          ? "Backend API is not running on http://localhost:5000. Start it with `npm run server:dev`."
+          ? import.meta.env.DEV
+            ? "Backend API is not running on http://localhost:5000. Start it with `npm run server:dev`."
+            : "Backend API is currently unreachable. Please check your deployment configuration."
           : !dbReady
-            ? "Backend API is running, but MongoDB is not connected. Set MONGODB_URI in server/.env and start MongoDB."
+            ? import.meta.env.DEV
+              ? "Backend API is running, but MongoDB is not connected. Set MONGODB_URI in server/.env and start MongoDB."
+              : "Backend API is running, but the database is temporarily unavailable."
             : undefined
       }
       footer={
